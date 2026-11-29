@@ -16,7 +16,6 @@
 import { type Context, Hono, type Next } from 'hono';
 import { ForbiddenError, UnauthorizedError } from './security/errors.mts';
 import {
-    IsbnExistsError,
     NotFoundError,
     VersionInvalidError,
     VersionOutdatedError,
@@ -127,10 +126,6 @@ app.onError((error, c) => {
 
     if (error.name === 'ZodError') {
         return createProblemDetails(c, unprocessableContent, (error as ZodError).issues);
-    }
-
-    if (error instanceof IsbnExistsError) {
-        return createProblemDetails(c, unprocessableContent, error.message);
     }
 
     if (error instanceof VersionInvalidError || error instanceof VersionOutdatedError) {

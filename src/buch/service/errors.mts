@@ -16,26 +16,14 @@
 
 /**
  * Das Modul besteht aus den Klassen für die Fehlerbehandlung bei der Verwaltung
- * von Büchern, z.B. beim DB-Zugriff.
+ * von Filmen, z.B. beim DB-Zugriff.
  * @packageDocumentation
  */
 
 /**
- * Error-Klasse für ein nicht gefundenes Buch.
+ * Error-Klasse für ein nicht gefundenen Film.
  */
 export class NotFoundError extends Error {}
-
-/**
- * Error-Klasse für eine bereits existierende ISBN-Nummer.
- */
-export class IsbnExistsError extends Error {
-    readonly isbn: string | undefined;
-
-    constructor(isbn: string | undefined) {
-        super(`Die ISBN-Nummer ${isbn} existiert bereits.`);
-        this.isbn = isbn;
-    }
-}
 
 /**
  * Error-Klasse für eine ungültige Versionsnummer beim Ändern.
