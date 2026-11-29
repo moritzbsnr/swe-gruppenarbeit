@@ -14,8 +14,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { type BuchUpdateType } from '../validation/buch-validation.mts';
-import { update } from './buch-write-service.mts';
+import { type FilmUpdateType } from '../validation/film-validation.mts';
+import { update } from './film-write-service.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const {
@@ -59,20 +59,16 @@ vi.mock(import('../../config/db.mts'), () => {
     };
 });
 
-const buch: BuchUpdateType = {
-    isbn: '978-0-201-63361-0',
+const film: FilmUpdateType = {
+    titel: 'Lola rennt',
     rating: 5,
-    art: 'HARDCOVER',
-    preis: 3333,
-    rabatt: 0.33,
-    lieferbar: true,
-    datum: new Date('2026-03-03'),
-    homepage: 'https://update.com',
-    schlagwoerter: ['JAVASCRIPT'],
+    erscheinungsdatum: new Date('1998-08-20'),
+    dauer: 81,
+    genres: ['THRILLER'],
 };
 
 // oxlint-disable-next-line max-lines-per-function
-describe('buch-write-service: update', () => {
+describe('film-write-service: update', () => {
     beforeEach(() => {
         vi.resetAllMocks();
 
@@ -88,7 +84,7 @@ describe('buch-write-service: update', () => {
         updateWhereMock.mockReturnValue({ returning: returningMock });
     });
 
-    test('Buch aktualisieren', async () => {
+    test('Film aktualisieren', async () => {
         // given
         const id = 1;
         const versionVorher = '"0"';
@@ -100,13 +96,13 @@ describe('buch-write-service: update', () => {
         returningMock.mockResolvedValueOnce([{ version: 1 }]);
 
         // when
-        const versionNachher = await update(id, buch, versionVorher);
+        const versionNachher = await update(id, film, versionVorher);
 
         // then
         expect(versionNachher).toBe(Number.parseInt(versionVorher.slice(1, -1), 10) + 1);
     });
 
-    test('Buch aktualisieren: alte Version', async () => {
+    test('Film aktualisieren: alte Version', async () => {
         // given
         const id = 1;
         const version = '"0"';
@@ -115,30 +111,30 @@ describe('buch-write-service: update', () => {
         limitMock.mockResolvedValueOnce([{ version: 1 }]);
 
         // when / then
-        await expect(update(id, buch, version)).rejects.toThrow(
+        await expect(update(id, film, version)).rejects.toThrow(
             `Die Versionsnummer ${version.slice(1, -1)} ist nicht aktuell.`,
         );
     });
 
-    test('Buch aktualisieren: ungueltige Version', async () => {
+    test('Film aktualisieren: ungueltige Version', async () => {
         // given
         const id = 1;
         const version = '0';
 
         // when / then
-        await expect(update(id, buch, version)).rejects.toThrow(
+        await expect(update(id, film, version)).rejects.toThrow(
             `Die Versionsnummer ${version} ist ungueltig`,
         );
     });
 
-    test('Buch aktualisieren: ohne id', async () => {
+    test('Film aktualisieren: ohne id', async () => {
         // given
         const id = undefined;
         const version = '"0"';
 
         // when / then
-        await expect(update(id as any, buch, version)).rejects.toThrow(
-            'Es gibt kein Buch mit der ID undefined',
+        await expect(update(id as any, film, version)).rejects.toThrow(
+            'Es gibt keinen Film mit der ID undefined',
         );
     });
 });

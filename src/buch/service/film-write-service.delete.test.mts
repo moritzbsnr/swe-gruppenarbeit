@@ -14,7 +14,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { deleteFn } from './buch-write-service.mts';
+import { deleteFn } from './film-write-service.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const { existsByIdMock, deleteMock, deleteWhereMock, returningMock, transactionMock } = vi.hoisted(
@@ -38,10 +38,10 @@ const { existsByIdMock, deleteMock, deleteWhereMock, returningMock, transactionM
     },
 );
 
-vi.mock(import('./buch-service.mts'), async (importOriginal) => {
-    const buchService = await importOriginal();
+vi.mock(import('./film-service.mts'), async (importOriginal) => {
+    const filmService = await importOriginal();
     return {
-        ...buchService,
+        ...filmService,
         existsById: existsByIdMock,
     };
 });
@@ -57,7 +57,7 @@ vi.mock(import('../../config/db.mts'), () => {
 
 const id = 50;
 
-describe('buch-write-service: delete', () => {
+describe('film-write-service: delete', () => {
     beforeEach(() => {
         vi.resetAllMocks();
 
@@ -68,9 +68,9 @@ describe('buch-write-service: delete', () => {
         deleteWhereMock.mockReturnValue({ returning: returningMock });
     });
 
-    test('Buch loeschen', async () => {
+    test('Film loeschen', async () => {
         // given
-        // Mocking, dass das Buch mit der id 1 existiert und in einer Transaktion geloescht wird
+        // Mocking, dass der Film mit der id 50 existiert und in einer Transaktion geloescht wird
         existsByIdMock.mockResolvedValueOnce(true);
         returningMock.mockResolvedValueOnce([{ id }]);
 
@@ -81,9 +81,9 @@ describe('buch-write-service: delete', () => {
         expect(deleteResult).toBe(true);
     });
 
-    test('Buch loeschen: id nicht vorhanden', async () => {
+    test('Film loeschen: id nicht vorhanden', async () => {
         // given
-        // Mocking, dass das Buch mit der id 1 nicht existiert
+        // Mocking, dass der Film mit der id 50 nicht existiert
         existsByIdMock.mockResolvedValueOnce(false);
 
         // when

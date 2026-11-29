@@ -14,11 +14,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { type BuchNeuType } from '../validation/buch-validation.mts';
-import { IsbnExistsError } from './errors.mts';
+import { type FilmNeuType } from '../validation/film-validation.mts';
 import type Mail from 'nodemailer/lib/mailer/index.d.ts';
 import { type createTransport } from 'nodemailer';
-import { insert } from './buch-write-service.mts';
+import { insert } from './film-write-service.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const {
@@ -71,23 +70,21 @@ vi.mock(import('nodemailer'), () => {
     };
 });
 
-const buch: BuchNeuType = {
-    isbn: '978-0-007-00644-1',
-    rating: 1,
-    art: 'HARDCOVER',
-    preis: 1.1,
-    rabatt: 0.0123,
-    lieferbar: true,
-    datum: new Date(),
-    homepage: 'https://create.com',
-    schlagwoerter: ['JAVASCRIPT'],
-    titel: {
-        titel: 'Titel',
-        untertitel: 'Untertitel',
+const film: FilmNeuType = {
+    titel: 'Lola rennt',
+    rating: 4,
+    erscheinungsdatum: new Date('1998-08-20'),
+    dauer: 81,
+    genres: ['THRILLER'],
+    drehbuch: {
+        autor: 'Tom Tykwer',
+        sprache: 'Deutsch',
+        seitenanzahl: 90,
     },
 };
 
-describe('buch-write-service: create', () => {
+// oxlint-disable-next-line max-lines-per-function
+describe('film-write-service: create', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         selectMock.mockReturnValue({ from: fromMock });
@@ -106,32 +103,54 @@ describe('buch-write-service: create', () => {
         >);
     });
 
-    test('Neues Buch', async () => {
+    test('Neuer Film', async () => {
         // given
         const idMock = 1;
 
-        // Mocking der generierten IDs in den Tabellen "buch" und "titel"
+        // Mocking der generierten IDs in den Tabellen "film" und "drehbuch"
         returningMock.mockResolvedValueOnce([{ id: idMock }]).mockResolvedValueOnce([{ id: 11 }]);
 
         // sendMail ist eine void-Funktion
         sendMailMock.mockResolvedValue(null);
 
         // when
-        const id = await insert(buch);
+        const id = await insert(film);
 
         // then
         expect(id).toBe(idMock);
+        // INSERT in film und drehbuch
+        expect(insertMock).toHaveBeenCalledTimes(['film', 'drehbuch'].length);
         expect(sendMailMock).toHaveBeenCalledOnce();
     });
 
-    test('Neues Buch: ISBN bereits vorhanden', async () => {
+    test('Neuer Film mit Schauspielern', async () => {
         // given
-        // Mocking fuer die Suche mit ISBN: Buch mit id 1 gefunden
-        limitMock.mockResolvedValue([{ id: 1 }]);
+        const idMock = 1;
+        const filmMitSchauspielern: FilmNeuType = {
+            ...film,
+            schauspieler: [
+                { vorname: 'Franka', nachname: 'Potente', rolle: 'Lola' },
+                { vorname: 'Moritz', nachname: 'Bleibtreu', rolle: 'Manni' },
+            ],
+        };
 
-        // when / then
-        await expect(insert(buch)).rejects.toBeInstanceOf(IsbnExistsError);
-        expect(transactionMock).not.toHaveBeenCalled();
-        expect(sendMailMock).not.toHaveBeenCalled();
+        // Mocking der generierten IDs: film, drehbuch, 2x schauspieler
+        returningMock
+            .mockResolvedValueOnce([{ id: idMock }])
+            .mockResolvedValueOnce([{ id: 11 }])
+            .mockResolvedValueOnce([{ id: 21 }])
+            .mockResolvedValueOnce([{ id: 22 }]);
+        sendMailMock.mockResolvedValue(null);
+
+        // when
+        const id = await insert(filmMitSchauspielern);
+
+        // then
+        expect(id).toBe(idMock);
+        // INSERT in film, drehbuch und je Schauspieler
+        expect(insertMock).toHaveBeenCalledTimes(
+            ['film', 'drehbuch'].length + (filmMitSchauspielern.schauspieler?.length ?? 0),
+        );
+        expect(sendMailMock).toHaveBeenCalledOnce();
     });
 });
