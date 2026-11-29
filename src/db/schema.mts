@@ -16,7 +16,6 @@
 // https://orm.drizzle.team/docs/column-types
 
 import {
-    boolean,
     check,
     customType,
     date,
@@ -24,92 +23,90 @@ import {
     index,
     integer,
     jsonb,
-    numeric,
     pgSchema,
     text,
-    timestamp,
     unique,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
-export const buchSchema = pgSchema('buch');
-export const buchart = buchSchema.enum('buchart', ['EPUB', 'HARDCOVER', 'PAPERBACK']);
+export const filmSchema = pgSchema('film');
 
-export const buchTable = buchSchema.table(
-    'buch',
+export const filmTable = filmSchema.table(
+    'film',
     {
         id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
         version: integer().default(0).notNull(),
-        isbn: text().notNull(),
+        titel: text().notNull(),
         rating: integer().default(0).notNull(),
-        art: buchart(),
-        preis: numeric({ precision: 8, scale: 2 }).notNull(),
-        rabatt: numeric({ precision: 4, scale: 3 }).notNull(),
-        lieferbar: boolean().default(false).notNull(),
-        datum: date({ mode: 'date' }),
-        homepage: text(),
-        schlagwoerter: jsonb(),
-        erzeugt: timestamp().defaultNow().notNull(),
-        aktualisiert: timestamp().defaultNow().notNull(),
+        erscheinungsdatum: date({ mode: 'date' }),
+        // Laufzeit in Minuten
+        dauer: integer(),
+        genres: jsonb(),
     },
-    (table) => [
-        unique('buch_isbn_key').on(table.isbn),
-        check('buch_rating_check', sql`((rating >= 0) AND (rating <= 5))`),
+    () => [
+        check('film_rating_check', sql`((rating >= 0) AND (rating <= 5))`),
+        check('film_dauer_check', sql`(dauer > 0)`),
     ],
 );
 
-export const abbildungTable = buchSchema.table(
-    'abbildung',
+// 1:1 zu film
+export const drehbuchTable = filmSchema.table(
+    'drehbuch',
     {
         id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
-        beschriftung: text().notNull(),
-        contentType: text('content_type').notNull(),
-        buchId: integer('buch_id').notNull(),
+        autor: text().notNull(),
+        sprache: text(),
+        seitenanzahl: integer(),
+        filmId: integer('film_id').notNull(),
     },
     (table) => [
         foreignKey({
-            columns: [table.buchId],
-            foreignColumns: [buchTable.id],
-            name: 'abbildung_buch_id_fkey',
+            columns: [table.filmId],
+            foreignColumns: [filmTable.id],
+            name: 'drehbuch_film_id_fkey',
         }).onDelete('cascade'),
-        index('abbildung_buch_id_idx').using('btree', table.buchId.asc().nullsLast()),
+        unique('drehbuch_film_id_key').on(table.filmId),
+        check('drehbuch_seitenanzahl_check', sql`(seitenanzahl > 0)`),
     ],
 );
 
-export const buchFileTable = buchSchema.table(
-    'buch_file',
+// 1:N zu film
+export const schauspielerTable = filmSchema.table(
+    'schauspieler',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
+        vorname: text(),
+        nachname: text().notNull(),
+        rolle: text(),
+        filmId: integer('film_id').notNull(),
+    },
+    (table) => [
+        foreignKey({
+            columns: [table.filmId],
+            foreignColumns: [filmTable.id],
+            name: 'schauspieler_film_id_fkey',
+        }).onDelete('cascade'),
+        index('schauspieler_film_id_idx').using('btree', table.filmId.asc().nullsLast()),
+    ],
+);
+
+// Binaerdatei (z.B. Poster oder Trailer), 1:1 zu film
+export const filmFileTable = filmSchema.table(
+    'film_file',
     {
         id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
         data: customType({ dataType: () => 'bytea' })().notNull(),
         filename: text().notNull(),
         mimetype: text(),
-        buchId: integer('buch_id').notNull(),
+        filmId: integer('film_id').notNull(),
     },
     (table) => [
         foreignKey({
-            columns: [table.buchId],
-            foreignColumns: [buchTable.id],
-            name: 'buch_file_buch_id_fkey',
+            columns: [table.filmId],
+            foreignColumns: [filmTable.id],
+            name: 'film_file_film_id_fkey',
         }).onDelete('cascade'),
-        index('buch_file_buch_id_idx').using('btree', table.buchId.asc().nullsLast()),
-        unique('buch_file_buch_id_key').on(table.buchId),
-    ],
-);
-
-export const titelTable = buchSchema.table(
-    'titel',
-    {
-        id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
-        titel: text().notNull(),
-        untertitel: text(),
-        buchId: integer('buch_id').notNull(),
-    },
-    (table) => [
-        foreignKey({
-            columns: [table.buchId],
-            foreignColumns: [buchTable.id],
-            name: 'titel_buch_id_fkey',
-        }).onDelete('cascade'),
-        unique('titel_buch_id_key').on(table.buchId),
+        index('film_file_film_id_idx').using('btree', table.filmId.asc().nullsLast()),
+        unique('film_file_film_id_key').on(table.filmId),
     ],
 );

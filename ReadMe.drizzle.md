@@ -278,10 +278,10 @@ gesetzt sein:
 
 ```shell
     # Windows:
-    $env:DATABASE_URL='postgresql://buch:p@localhost/buch?schema=buch&connection_limit=5&sslnegotiation=direct&sslcert=src/config/postgresql/server.crt'
+    $env:DATABASE_URL='postgresql://film:p@localhost/film?schema=film&connection_limit=5&sslnegotiation=direct&sslcert=src/config/postgresql/server.crt'
 
     # macOS:
-    DATABASE_URL='postgresql://buch:p@localhost/buch?schema=buch&connection_limit=5&sslnegotiation=direct&sslcert=src/config/postgresql/server.crt'
+    DATABASE_URL='postgresql://film:p@localhost/film?schema=film&connection_limit=5&sslnegotiation=direct&sslcert=src/config/postgresql/server.crt'
 ```
 
 Dadurch ist folgendes konfiguriert:

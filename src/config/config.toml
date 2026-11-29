@@ -22,9 +22,9 @@
 allowHTTP1 = true
 
 [db]
-#user = "buch"
+#user = "film"
 #admin = "postgres"
-#database = "buch"
+#database = "film"
 password = "p"
 adminPassword = "p"
 host = "localhost"

@@ -13,34 +13,34 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-import { abbildungTable, buchFileTable, buchTable, titelTable } from './schema.mts';
+import { drehbuchTable, filmFileTable, filmTable, schauspielerTable } from './schema.mts';
 import { defineRelations } from 'drizzle-orm';
 
 export const relations = defineRelations(
-    { abbildungTable, buchTable, buchFileTable, titelTable },
+    { drehbuchTable, filmTable, filmFileTable, schauspielerTable },
     (rel) => {
         return {
-            abbildungTable: {
-                buchTable: rel.one.buchTable({
-                    from: rel.abbildungTable.buchId,
-                    to: rel.buchTable.id,
+            filmTable: {
+                drehbuchTable: rel.one.drehbuchTable(),
+                schauspielerTable: rel.many.schauspielerTable(),
+                filmFileTable: rel.one.filmFileTable(),
+            },
+            drehbuchTable: {
+                filmTable: rel.one.filmTable({
+                    from: rel.drehbuchTable.filmId,
+                    to: rel.filmTable.id,
                 }),
             },
-            buchTable: {
-                abbildungTable: rel.many.abbildungTable(),
-                buchFileTable: rel.one.buchFileTable(),
-                titelTable: rel.one.titelTable(),
-            },
-            buchFileTable: {
-                buchTable: rel.one.buchTable({
-                    from: rel.buchFileTable.buchId,
-                    to: rel.buchTable.id,
+            schauspielerTable: {
+                filmTable: rel.one.filmTable({
+                    from: rel.schauspielerTable.filmId,
+                    to: rel.filmTable.id,
                 }),
             },
-            titelTable: {
-                buchTable: rel.one.buchTable({
-                    from: rel.titelTable.buchId,
-                    to: rel.buchTable.id,
+            filmFileTable: {
+                filmTable: rel.one.filmTable({
+                    from: rel.filmFileTable.filmId,
+                    to: rel.filmTable.id,
                 }),
             },
         };

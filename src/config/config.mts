@@ -79,8 +79,8 @@ const ConfigSchema = z.object({
     }),
 
     db: z.object({
-        user: z.string().default('buch'),
-        database: z.string().default('buch'),
+        user: z.string().default('film'),
+        database: z.string().default('film'),
         password: z
             .string()
             .prefault(() => process.env['DB_PASSWORD'] ?? 'FEHLER: DB_PASSWORD in .env setzen'),
