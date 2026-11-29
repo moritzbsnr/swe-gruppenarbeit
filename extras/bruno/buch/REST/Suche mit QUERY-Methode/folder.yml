@@ -1,0 +1,11 @@
+info:
+  name: Suche mit QUERY-Methode
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: Über die REST-Schnittstelle nach Bücher mit Suchparametern suchen.
+  type: text/markdown

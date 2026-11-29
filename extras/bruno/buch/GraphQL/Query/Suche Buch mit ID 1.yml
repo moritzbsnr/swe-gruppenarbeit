@@ -1,0 +1,78 @@
+info:
+  name: Suche Buch mit ID 1
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      query ($id: ID! = "1") {
+        buch(id: $id) {
+          isbn
+          version
+          rating
+          art
+          preis
+          lieferbar
+          datum
+          homepage
+          schlagwoerter
+          titel {
+              titel
+          }
+          rabatt
+        }
+      }
+    variables: |-
+      {
+        "id": "1"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/graphql-response\+json(; charset=utf-8)?$
+    - expression: res.body.data.buch.isbn
+      operator: isString
+    - expression: res.body.data.buch.version
+      operator: gte
+      value: "0"
+    - expression: res.body.data.buch.rating
+      operator: gte
+      value: "0"
+    - expression: res.body.data.buch.art
+      operator: isString
+    - expression: res.body.data.buch.preis
+      operator: gte
+      value: "0"
+    - expression: res.body.data.buch.lieferbar
+      operator: isBoolean
+    - expression: res.body.data.buch.datum
+      operator: isString
+    - expression: res.body.data.buch.homepage
+      operator: isString
+    - expression: res.body.data.buch.schlagwoerter
+      operator: isArray
+    - expression: res.body.data.buch.titel.titel
+      operator: isString
+    - expression: res.body.data.buch.titel.titel
+      operator: isNotEmpty
+    - expression: res.body.data.buch.rabatt
+      operator: matches
+      value: ^\d(\.\d{1,3})?$
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

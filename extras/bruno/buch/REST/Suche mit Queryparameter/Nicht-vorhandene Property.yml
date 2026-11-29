@@ -1,0 +1,29 @@
+info:
+  name: Nicht-vorhandene Property
+  type: http
+  seq: 23
+
+http:
+  method: GET
+  url: "{{restUrl}}?php=true"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: php
+      value: "true"
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

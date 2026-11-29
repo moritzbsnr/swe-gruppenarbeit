@@ -1,0 +1,39 @@
+info:
+  name: Neuanlegen Bearer Token
+  type: folder
+  seq: 8
+
+request:
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+  scripts:
+    - type: before-request
+      code: |-
+        // https://github.com/usebruno/bruno/issues/6150#issuecomment-3556901665
+        // "Developer Mode" statt "Safe" erforderlich
+
+        const https = require('node:https');
+
+        const httpsAgent = new https.Agent({
+         rejectUnauthorized: false,
+        });
+
+        const tokenUrl = bru.getCollectionVar('tokenUrl');
+        const username = bru.getEnvVar('username');
+        const password = bru.getEnvVar('password');
+
+        const response = await bru.sendRequest({
+          method: 'POST',
+          url: tokenUrl,
+          data: { username, password },
+          httpsAgent,
+        });
+
+        const token = response.data.access_token;
+        console.log(`token=${token}`);
+        bru.setVar('TOKEN', token);
+
+docs:
+  content: Über die REST-Schnittstelle neue Bücher anlegen
+  type: text/markdown

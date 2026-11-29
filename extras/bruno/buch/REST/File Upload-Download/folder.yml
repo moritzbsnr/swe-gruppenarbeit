@@ -1,0 +1,7 @@
+info:
+  name: File Upload/Download
+  type: folder
+  seq: 11
+
+request:
+  auth: inherit
