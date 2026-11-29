@@ -12,13 +12,13 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 import { z } from 'zod';
 
-export const AbbildungSchema = z.strictObject({
-    beschriftung: z.string().max(32),
-    contentType: z.string().max(16),
+export const DrehbuchSchema = z.strictObject({
+    autor: z.string().min(1).max(80),
+    sprache: z.string().max(40).optional(),
+    seitenanzahl: z.int().gt(0).optional(),
 });
 
-export type AbbildungType = z.infer<typeof AbbildungSchema>;
+export type DrehbuchType = z.infer<typeof DrehbuchSchema>;

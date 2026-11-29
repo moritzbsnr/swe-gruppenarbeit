@@ -12,13 +12,13 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 import { z } from 'zod';
 
-export const TitelSchema = z.strictObject({
-    titel: z.string().regex(/^\w.*/u).max(40),
-    untertitel: z.string().max(40).optional(),
+export const SchauspielerSchema = z.strictObject({
+    vorname: z.string().max(40).optional(),
+    nachname: z.string().min(1).max(40),
+    rolle: z.string().max(80).optional(),
 });
 
-export type TitelType = z.infer<typeof TitelSchema>;
+export type SchauspielerType = z.infer<typeof SchauspielerSchema>;

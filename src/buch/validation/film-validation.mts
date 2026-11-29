@@ -21,62 +21,57 @@
 //      class-validator (ursprüngl. in Nest integriert)
 //      ata-validator (evtl. in Node und Bun integriert)
 
-import { AbbildungSchema } from './abbildung-validation.mts';
-import ISBN from 'isbn3';
-import { TitelSchema } from './titel-validation.mts';
+import { DrehbuchSchema } from './drehbuch-validation.mts';
+import { SchauspielerSchema } from './schauspieler-validation.mts';
 import { z } from 'zod';
 
 export const MAX_RATING = 5;
+export const MAX_TITEL_LAENGE = 80;
 
-const BuchSchema = z.strictObject({
+const FilmSchema = z.strictObject({
     // bei GraphQL ist der Typ ID i.a. ein String
     id: z.union([z.number().int().gt(0), z.string().regex(/^[1-9]\d*$/u)]),
     version: z.int().gte(0),
-    isbn: z.string().refine((isbnStr) => ISBN.parse(isbnStr)?.isValid === true, {
-        message: 'Ungültige ISBN-Nummer',
-    }),
+    titel: z.string().min(1).max(MAX_TITEL_LAENGE),
     rating: z.int().gte(0).lte(MAX_RATING),
-    art: z.enum(['EPUB', 'HARDCOVER', 'PAPERBACK']).optional(),
-    preis: z.number().gte(0),
-    rabatt: z.number().gt(0).lt(1).optional(),
-    lieferbar: z.boolean().optional(),
     // TODO Zod verwendet den Konstruktor von Date, so dass 2025-02-30 zu 2025-03-02 wird
-    datum: z.coerce.date().optional(),
-    homepage: z.httpUrl().optional(),
-    schlagwoerter: z.array(z.string()).optional(),
+    erscheinungsdatum: z.coerce.date().optional(),
+    // Laufzeit in Minuten
+    dauer: z.int().gt(0).optional(),
+    genres: z.array(z.string()).optional(),
 
-    titel: TitelSchema,
-    abbildungen: z.array(AbbildungSchema).optional(),
+    drehbuch: DrehbuchSchema,
+    schauspieler: z.array(SchauspielerSchema).optional(),
 });
 
 // https://zod.dev/compile seit Zod 4.5
-export const BuchNeuSchema = z
+export const FilmNeuSchema = z
     .compile(
-        BuchSchema.omit({
+        FilmSchema.omit({
             id: true,
             version: true,
         }),
     )
     .readonly();
 
-export const BuchUpdateSchema = z
+export const FilmUpdateSchema = z
     .compile(
-        BuchSchema.omit({
+        FilmSchema.omit({
             id: true,
             version: true,
-            titel: true,
-            abbildungen: true,
+            drehbuch: true,
+            schauspieler: true,
         }),
     )
     .readonly();
 
-export const BuchUpdateGraphQLSchema = z
+export const FilmUpdateGraphQLSchema = z
     .compile(
-        BuchSchema.omit({ titel: true, abbildungen: true })
+        FilmSchema.omit({ drehbuch: true, schauspieler: true })
             .partial()
             .required({ id: true, version: true }),
     )
     .readonly();
 
-export type BuchNeuType = z.infer<typeof BuchNeuSchema>;
-export type BuchUpdateType = z.infer<typeof BuchUpdateSchema>;
+export type FilmNeuType = z.infer<typeof FilmNeuSchema>;
+export type FilmUpdateType = z.infer<typeof FilmUpdateSchema>;
