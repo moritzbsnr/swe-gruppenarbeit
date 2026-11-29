@@ -13,18 +13,20 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { abbildungTable } from '../../db/schema.mts';
+import { drehbuchTable } from '../../db/schema.mts';
 
-export type AbbildungSelect = typeof abbildungTable.$inferSelect;
-export class AbbildungDTO {
+export type DrehbuchSelect = typeof drehbuchTable.$inferSelect;
+export class DrehbuchDTO {
     id: number;
-    beschriftung: string;
-    contentType: string;
+    autor: string;
+    sprache: string | null;
+    seitenanzahl: number | null;
 
-    constructor(drizzleObj: AbbildungSelect) {
-        const { id, beschriftung, contentType } = drizzleObj;
+    constructor(drizzleObj: DrehbuchSelect) {
+        const { id, autor, sprache, seitenanzahl } = drizzleObj;
         this.id = id;
-        this.beschriftung = beschriftung;
-        this.contentType = contentType;
+        this.autor = autor;
+        this.sprache = sprache;
+        this.seitenanzahl = seitenanzahl;
     }
 }

@@ -13,18 +13,20 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { titelTable } from '../../db/schema.mts';
+import { schauspielerTable } from '../../db/schema.mts';
 
-export type TitelSelect = typeof titelTable.$inferSelect;
-export class TitelDTO {
+export type SchauspielerSelect = typeof schauspielerTable.$inferSelect;
+export class SchauspielerDTO {
     id: number;
-    titel: string;
-    untertitel: string | null;
+    vorname: string | null;
+    nachname: string;
+    rolle: string | null;
 
-    constructor(drizzleObj: TitelSelect) {
-        const { id, titel, untertitel } = drizzleObj;
+    constructor(drizzleObj: SchauspielerSelect) {
+        const { id, vorname, nachname, rolle } = drizzleObj;
         this.id = id;
-        this.titel = titel;
-        this.untertitel = untertitel;
+        this.vorname = vorname;
+        this.nachname = nachname;
+        this.rolle = rolle;
     }
 }
