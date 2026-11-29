@@ -14,39 +14,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus Typdefinitionen für die Suche in `buch-service.mts`.
+ * Das Modul besteht aus Typdefinitionen für die Suche in `film-service.mts`.
  * @packageDocumentation
  */
 
-export type Buchart = 'EPUB' | 'HARDCOVER' | 'PAPERBACK';
-
 // Typdefinition für `find`
 export type Suchparameter = {
-    readonly isbn?: string;
-    readonly rating?: number | string;
-    readonly art?: Buchart;
-    readonly preis?: number;
-    readonly rabatt?: number;
-    readonly lieferbar?: boolean;
-    readonly datum?: string;
-    readonly homepage?: string;
-    readonly javascript?: string;
-    readonly typescript?: string;
-    readonly java?: string;
-    readonly python?: string;
+    /** Teilstring des Titels */
     readonly titel?: string;
+    /** Mindest-Rating */
+    readonly rating?: number | string;
+    /** Erscheinungsdatum ab */
+    readonly erscheinungsdatum?: string;
+    /** maximale Laufzeit in Minuten */
+    readonly dauer?: number | string;
+    /** Genre, z.B. DRAMA */
+    readonly genre?: string;
 };
 
 // gueltige Namen fuer die Suchparameter
-export const suchparameterNamen = [
-    'isbn',
-    'rating',
-    'art',
-    'preis',
-    'rabatt',
-    'lieferbar',
-    'datum',
-    'homepage',
-    'schlagwoerter',
-    'titel',
-];
+export const suchparameterNamen = ['titel', 'rating', 'erscheinungsdatum', 'dauer', 'genre'];

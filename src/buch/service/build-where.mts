@@ -14,144 +14,71 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus der Klasse {@linkcode WhereBuilder}.
+ * Das Modul besteht aus der Funktion {@linkcode buildWhere}.
  * @packageDocumentation
  */
 
-import { type Buchart, type Suchparameter } from './suchparameter.mts';
-import { type SQLWrapper, and, arrayContains, eq, gte, ilike, lte } from 'drizzle-orm';
-import { buchTable, titelTable } from '../../db/schema.mts';
+import { type SQLWrapper, and, arrayContains, gte, ilike, lte } from 'drizzle-orm';
 import { NotFoundError } from './errors.mts';
+import { type Suchparameter } from './suchparameter.mts';
+import { filmTable } from '../../db/schema.mts';
 import { getLogger } from '../../logger/logger.mts';
 
-type Schlagwort = string | boolean | undefined;
-const buildSchlagwoerter = ({
-    javascript,
-    typescript,
-    java,
-    python,
-}: {
-    javascript: Schlagwort;
-    typescript: Schlagwort;
-    java: Schlagwort;
-    python: Schlagwort;
-}): ReadonlyArray<string> => {
-    const schlagwoerter: string[] = [];
-    if (typeof javascript === 'boolean' || javascript?.toLowerCase() === 'true') {
-        schlagwoerter.push('JAVASCRIPT');
-    }
-    if (typeof typescript === 'boolean' || typescript?.toLowerCase() === 'true') {
-        schlagwoerter.push('TYPESCRIPT');
-    }
-    if (typeof java === 'boolean' || java?.toLowerCase() === 'true') {
-        schlagwoerter.push('JAVA');
-    }
-    if (typeof python === 'boolean' || python?.toLowerCase() === 'true') {
-        schlagwoerter.push('PYTHON');
-    }
-    return schlagwoerter;
-};
-
-/** Typdefinitionen für die Suche mit der Buch-ID. */
+/** Typdefinitionen für die Suche mit der Film-ID. */
 export type BuildIdParams = {
-    /** ID des gesuchten Buchs. */
+    /** ID des gesuchten Films. */
     readonly id: number;
-    /** Sollen die Abbildungen mitgeladen werden? */
-    readonly mitAbbildungen?: boolean;
+    /** Sollen die Schauspieler mitgeladen werden? */
+    readonly mitSchauspieler?: boolean;
 };
 
 const logger = getLogger('buildWhere', 'func');
 
 /**
- * WHERE-Klausel für die flexible Suche nach Büchern bauen.
+ * WHERE-Klausel für die flexible Suche nach Filmen bauen.
  * @param suchparameter JSON-Objekt mit Suchparameter. Bei "titel" wird mit
- * einem Teilstring gesucht, bei "rating" mit einem Mindestwert, bei "preis"
- * mit der Obergrenze.
- * @returns BuchWhereInput
+ * einem Teilstring gesucht, bei "rating" mit einem Mindestwert, bei
+ * "erscheinungsdatum" ab dem Datum, bei "dauer" mit der Obergrenze und bei
+ * "genre" mit einem enthaltenen Genre.
+ * @returns WHERE-Klausel für Drizzle
  */
-// "rest properties" ab ES 2018 https://github.com/tc39/proposal-object-rest-spread
-// oxlint-disable-next-line max-lines-per-function
-export const buildWhere = ({
-    javascript,
-    typescript,
-    java,
-    python,
-    ...restProps
-}: Suchparameter) => {
-    logger.debug(
-        'buildWhere: javascript=%s, typescript=%s, java=%s, python=%s, restProps=%o',
-        javascript,
-        typescript,
-        java,
-        python,
-        restProps,
-    );
+export const buildWhere = (suchparameter: Suchparameter) => {
+    logger.debug('buildWhere: suchparameter=%o', suchparameter);
 
-    // Beispiel: { titel: 'a', rating: 4, preis: 22.5, javascript: true }
+    // Beispiel: { titel: 'a', rating: 4, dauer: 120, genre: 'DRAMA' }
     // wird zu:
-    // WHERE titel ILIKE %a% AND rating >= 4 AND preis <= 22.5 AND schlagwoerter @> '["JAVASCRIPT"]'
+    // WHERE titel ILIKE %a% AND rating >= 4 AND dauer <= 120 AND genres @> '["DRAMA"]'
     const conditions: SQLWrapper[] = [];
 
-    // Properties vom Typ number, enum, boolean, Date
-    // diverse Vergleiche, z.B. Gleichheit, <= (lte), >= (gte)
-    Object.entries(restProps).forEach(([key, value]) => {
+    Object.entries(suchparameter).forEach(([key, value]) => {
         switch (key) {
             case 'titel':
-                conditions.push(ilike(titelTable.titel, `%${value}%`));
-                break;
-            case 'isbn':
-                conditions.push(eq(buchTable.isbn, value as string));
+                conditions.push(ilike(filmTable.titel, `%${value}%`));
                 break;
             case 'rating': {
                 const ratingNumber = Number.parseInt(value as string, 10);
                 if (!Number.isNaN(ratingNumber)) {
-                    conditions.push(gte(buchTable.rating, ratingNumber));
+                    conditions.push(gte(filmTable.rating, ratingNumber));
                 }
                 break;
             }
-            case 'preis': {
-                const preisNumber = Number.parseFloat(value as string);
-                if (!Number.isNaN(preisNumber)) {
-                    const condition = lte(buchTable.preis, value as string);
-                    conditions.push(condition);
+            case 'erscheinungsdatum':
+                conditions.push(gte(filmTable.erscheinungsdatum, new Date(value as string)));
+                break;
+            case 'dauer': {
+                const dauerNumber = Number.parseInt(value as string, 10);
+                if (!Number.isNaN(dauerNumber)) {
+                    conditions.push(lte(filmTable.dauer, dauerNumber));
                 }
                 break;
             }
-            case 'art':
-                // enum
-                conditions.push(eq(buchTable.art, value as Buchart));
-                break;
-            case 'lieferbar': {
-                let lieferbar = true;
-                if (typeof value === 'string') {
-                    lieferbar = value.toLowerCase() === 'true';
-                } else if (typeof value === 'boolean') {
-                    lieferbar = value;
-                }
-                conditions.push(eq(buchTable.lieferbar, lieferbar));
-                break;
-            }
-            case 'datum':
-                conditions.push(gte(buchTable.datum, new Date(value as string)));
-                break;
-            case 'homepage':
-                conditions.push(eq(buchTable.homepage, value as string));
+            case 'genre':
+                conditions.push(arrayContains(filmTable.genres, [(value as string).toUpperCase()]));
                 break;
             default:
                 break;
         }
     });
-
-    const schlagwoerter = buildSchlagwoerter({
-        javascript,
-        typescript,
-        java,
-        python,
-    });
-    if (schlagwoerter.length > 0) {
-        console.log('!!!schlagwoerter', schlagwoerter);
-        conditions.push(arrayContains(buchTable.schlagwoerter, schlagwoerter));
-    }
 
     if (conditions.length === 0) {
         logger.debug('buildWhere: Ungueltige Suchparameter');
