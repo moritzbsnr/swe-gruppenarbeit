@@ -14,24 +14,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus Router für die Verwaltung von Bücher.
+ * Das Modul besteht aus Router für die Verwaltung von Filmen.
  * @packageDocumentation
  */
 
-import { find, findById, findFileByBuchId } from '../service/buch-service.mts';
-import { BadRequestError } from './errors.mts';
+import { find, findByIdMitSchauspieler, findFileByFilmId } from '../service/film-service.mjs';
+import { BadRequestError } from './errors.mjs';
 import { Hono } from 'hono';
-import { createPage } from './page.mts';
-import { createPageable } from '../service/pageable.mts';
-import { getLogger } from '../../logger/logger.mts';
+import { createPage } from './page.mjs';
+import { createPageable } from '../service/pageable.mjs';
+import { getLogger } from '../../logger/logger.mjs';
 
 /**
- * Router für die Verwaltung von Bücher.
+ * Router für die Verwaltung von Filmen.
  * @author [Jürgen Zimmermann](mailto:Juergen.Zimmermann@h-ka.de)
  */
 export const router = new Hono();
 
-const logger = getLogger('buch-router');
+const logger = getLogger('film-router');
 
 // =============================================================================
 // S u c h e   m i t   P f a d - P a r a m e t e r
@@ -59,12 +59,12 @@ router.get('/:id', async (c) => {
         return c.notFound();
     }
 
-    const buch = await findById(idNumber);
+    const film = await findByIdMitSchauspieler(idNumber);
 
     // ETags
     // https://hono.dev/docs/api/request#header
     const ifNonMatch = req.header('If-None-Match');
-    const { version } = buch;
+    const { version } = film;
     if (ifNonMatch === `"${version}"`) {
         logger.debug('get: Not Modified');
         // https://hono.dev/docs/api/context#body
@@ -76,8 +76,8 @@ router.get('/:id', async (c) => {
     const { header, json } = c;
     header('ETag', `"${version}"`);
 
-    logger.debug('get: %o', buch);
-    return json(buch);
+    logger.debug('get: %o', film);
+    return json(film);
 });
 
 // =============================================================================
@@ -101,10 +101,10 @@ router.get('/', async (c) => {
     logger.debug('get: page=%s, size=%s, queryParams=%o', page, size, queryParams);
 
     const pageable = createPageable({ number: page, size });
-    const buecherSlice = await find(queryParams, pageable); // NOSONAR
-    const buchPage = createPage(buecherSlice, pageable);
-    logger.debug('get: buchPage=%o', buchPage);
-    return c.json(buchPage);
+    const filmSlice = await find(queryParams, pageable); // NOSONAR
+    const filmPage = createPage(filmSlice, pageable);
+    logger.debug('get: filmPage=%o', filmPage);
+    return c.json(filmPage);
 });
 
 // =============================================================================
@@ -129,10 +129,10 @@ router.query('/', async (c) => {
     logger.debug('query: page=%s, size=%s,  requestBody=%o', page, size, requestBody);
 
     const pageable = createPageable({ number: page, size });
-    const buecherSlice = await find(requestBody, pageable); // NOSONAR
-    const buchPage = createPage(buecherSlice, pageable);
-    logger.debug('get: buchPage=%o', buchPage);
-    return c.json(buchPage);
+    const filmSlice = await find(requestBody, pageable); // NOSONAR
+    const filmPage = createPage(filmSlice, pageable);
+    logger.debug('get: filmPage=%o', filmPage);
+    return c.json(filmPage);
 });
 
 // =============================================================================
@@ -146,12 +146,12 @@ router.get('/file/:id', async (c) => {
         return c.notFound();
     }
 
-    const buchFile = await findFileByBuchId(idNumber);
-    if (buchFile === undefined) {
+    const filmFile = await findFileByFilmId(idNumber);
+    if (filmFile === undefined) {
         return c.notFound();
     }
 
-    return c.body(buchFile.data as Uint8Array<ArrayBuffer>, {
-        headers: { 'Content-Type': buchFile.mimetype ?? '' },
+    return c.body(filmFile.data as Uint8Array<ArrayBuffer>, {
+        headers: { 'Content-Type': filmFile.mimetype ?? '' },
     });
 });
