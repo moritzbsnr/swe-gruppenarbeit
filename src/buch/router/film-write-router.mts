@@ -14,31 +14,31 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import {
-    type BuchFileInsert,
+    type FilmFileInsert,
     addFile,
     deleteFn,
     insert,
     update,
-} from '../service/buch-write-service.mts';
+} from '../service/film-write-service.mjs';
 import {
-    BuchNeuSchema,
-    type BuchNeuType,
-    BuchUpdateSchema,
-    type BuchUpdateType,
-} from '../validation/buch-validation.mts';
-import { badRequest, createProblemDetails, preconditionRequired } from '../../problem-details.mts';
+    FilmNeuSchema,
+    type FilmNeuType,
+    FilmUpdateSchema,
+    type FilmUpdateType,
+} from '../validation/film-validation.mjs';
+import { badRequest, createProblemDetails, preconditionRequired } from '../../problem-details.mjs';
 import { Hono } from 'hono';
-import { createBaseUrl } from './create-base-url.mts';
-import { getLogger } from '../../logger/logger.mts';
-import { rolesRequired } from '../../security/roles-required.mts';
+import { createBaseUrl } from './create-base-url.mjs';
+import { getLogger } from '../../logger/logger.mjs';
+import { rolesRequired } from '../../security/roles-required.mjs';
 
 /**
- * Router für die Verwaltung von Bücher.
+ * Router für die Verwaltung von Filmen.
  * @author [Jürgen Zimmermann](mailto:Juergen.Zimmermann@h-ka.de)
  */
 export const router = new Hono();
 
-const logger = getLogger('buch-write-router');
+const logger = getLogger('film-write-router');
 const MAX_FILE_SIZE_BYTES = 10_485_760;
 
 // =============================================================================
@@ -53,10 +53,10 @@ router.post('/', rolesRequired('admin', 'user'), async (c) => {
     }
 
     // Validierung mit Zod: ZodError wird geworfen, falls Validierung nicht erfolgreich
-    const buchNeu: BuchNeuType = BuchNeuSchema.parse(requestBody);
-    logger.debug('post: buchNeu=%o', buchNeu);
+    const filmNeu: FilmNeuType = FilmNeuSchema.parse(requestBody);
+    logger.debug('post: filmNeu=%o', filmNeu);
 
-    const id = await insert(buchNeu);
+    const id = await insert(filmNeu);
 
     const location = `${createBaseUrl(c.req)}/${id}`;
     const { header, body } = c;
@@ -92,10 +92,10 @@ router.put('/:id', rolesRequired('admin', 'user'), async (c) => {
     } catch {
         return createProblemDetails(c, badRequest, 'Ungueltiges JSON');
     }
-    const buchUpdate: BuchUpdateType = BuchUpdateSchema.parse(requestBody);
-    logger.debug('put: buchUpdate=%o', buchUpdate);
+    const filmUpdate: FilmUpdateType = FilmUpdateSchema.parse(requestBody);
+    logger.debug('put: filmUpdate=%o', filmUpdate);
 
-    const neueVersion = await update(idNumber, buchUpdate, version);
+    const neueVersion = await update(idNumber, filmUpdate, version);
     logger.debug('put: neueVersion=%d', neueVersion);
     const headers = {
         ETag: `"${neueVersion}"`,
@@ -153,12 +153,12 @@ router.post('/:id', rolesRequired('admin', 'user'), async (c) => {
         return createProblemDetails(c, badRequest, `Datei mit ${size} Bytes`);
     }
     const buffer = Buffer.from(await file.arrayBuffer());
-    const buchFile: BuchFileInsert = await addFile(idNumber, buffer, name, size, type);
+    const filmFile: FilmFileInsert = await addFile(idNumber, buffer, name, size, type);
     logger.debug(
         'upload: byteLength=%s, filename=%s, mimetype=%s',
-        (buchFile.data as Uint8Array<ArrayBuffer>).byteLength,
-        buchFile.filename,
-        buchFile.mimetype,
+        (filmFile.data as Uint8Array<ArrayBuffer>).byteLength,
+        filmFile.filename,
+        filmFile.mimetype,
     );
 
     const location = `${createBaseUrl(c.req)}/file/${id}`;
