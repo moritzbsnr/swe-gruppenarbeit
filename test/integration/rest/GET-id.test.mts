@@ -49,12 +49,20 @@ const idFalsch = 'xy';
 // -----------------------------------------------------------------------------
 // Test-Suite
 describe('GET /rest/:id', () => {
-    test.concurrent.each(ids)('Buch zu vorhandener ID %i', async (id) => {
+    test.concurrent.each(ids)('Film zu vorhandener ID %i', async (id) => {
         // given
         // when
-        const { data, headers, request, status }: AxiosResponse<{ id: number }> = await client.get(
-            `/${id}`,
-        );
+        const {
+            data,
+            headers,
+            request,
+            status,
+        }: AxiosResponse<{
+            id: number;
+            titel: string;
+            drehbuch: { autor: string };
+            schauspieler: { nachname: string }[];
+        }> = await client.get(`/${id}`);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -63,9 +71,12 @@ describe('GET /rest/:id', () => {
         expect(request.constructor.name).toBe('ClientHttp2Stream');
 
         expect(data.id).toBe(id);
+        expect(data.titel).toBeDefined();
+        expect(data.drehbuch.autor).toBeDefined();
+        expect(data.schauspieler.length).toBeGreaterThan(0);
     });
 
-    test.concurrent('Kein Buch zu nicht-vorhandener ID', async () => {
+    test.concurrent('Kein Film zu nicht-vorhandener ID', async () => {
         // given
         // when
         const { status } = await client.get(`/${idNichtVorhanden}`);
@@ -74,7 +85,7 @@ describe('GET /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test.concurrent('Kein Buch zu falscher ID', async () => {
+    test.concurrent('Kein Film zu falscher ID', async () => {
         // given
         // when
         const { status } = await client.get(`/${idFalsch}`);
@@ -83,7 +94,7 @@ describe('GET /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test.concurrent.each(idsETag)(`Buch zu ID %i mit ${IF_NONE_MATCH}`, async (id) => {
+    test.concurrent.each(idsETag)(`Film zu ID %i mit ${IF_NONE_MATCH}`, async (id) => {
         // given
         // when
         const { data, status } = await client.get(`/${id}`, {

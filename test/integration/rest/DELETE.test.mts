@@ -37,7 +37,7 @@ describe('DELETE /rest', () => {
         tokenUser = await getToken('user', 'p');
     });
 
-    test.concurrent('Vorhandenes Buch loeschen', async () => {
+    test.concurrent('Vorhandenen Film loeschen', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
@@ -49,7 +49,7 @@ describe('DELETE /rest', () => {
         expect(status).toBe(HttpStatusCode.NoContent);
     });
 
-    test.concurrent('Buch loeschen, aber ohne Token', async () => {
+    test.concurrent('Film loeschen, aber ohne Token', async () => {
         // given
         // when
         const { status } = await client.delete(`/${id}`);
@@ -58,7 +58,7 @@ describe('DELETE /rest', () => {
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test.concurrent('Buch loeschen, aber mit falschem Token', async () => {
+    test.concurrent('Film loeschen, aber mit falschem Token', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
@@ -70,7 +70,7 @@ describe('DELETE /rest', () => {
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test.concurrent('Vorhandenes Buch als "user" loeschen', async () => {
+    test.concurrent('Vorhandenen Film als "user" loeschen', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${tokenUser}`);

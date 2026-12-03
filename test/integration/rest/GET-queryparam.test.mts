@@ -17,13 +17,12 @@
 import { type AxiosResponse, HttpStatusCode } from 'axios';
 import { CONTENT_TYPE, restURL } from '../constants.mts';
 import { describe, expect, test } from 'vitest';
-import { type BuchDTO } from '../../../src/buch/service/buch-dto.mts';
+import { type FilmDTO } from '../../../src/buch/service/film-dto.mts';
 import { type Page } from '../../../src/buch/router/page.mts';
 import { client } from './client.mts';
 
-type BuchType = Omit<BuchDTO, 'preis' | 'rabatt'> & {
-    preis: string;
-    rabatt: string;
+type FilmType = Omit<FilmDTO, 'erscheinungsdatum'> & {
+    erscheinungsdatum: string | null;
 };
 
 // -----------------------------------------------------------------------------
@@ -31,40 +30,38 @@ type BuchType = Omit<BuchDTO, 'preis' | 'rabatt'> & {
 // -----------------------------------------------------------------------------
 const titelArray = ['a', 'l', 't'];
 const titelNichtVorhanden = ['xxx', 'yyy', 'zzz'];
-const isbns = ['978-3-897-22583-1', '978-3-827-31552-6', '978-0-201-63361-0'];
 const ratingMin = [3, 4];
-const preisMax = [33.5, 66.6];
-const schlagwoerter = ['javascript', 'typescript'];
-const schlagwoerterNichtVorhanden = ['csharp', 'cobol'];
+const dauerMax = [100, 150];
+const genres = ['drama', 'thriller'];
+const genresNichtVorhanden = ['csharp', 'cobol'];
 
 // -----------------------------------------------------------------------------
 // T e s t s
 // -----------------------------------------------------------------------------
 // Test-Suite
 describe('GET /rest', () => {
-    test.concurrent('Alle Buecher', async () => {
+    test.concurrent('Alle Filme', async () => {
         // given
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get('');
+        const { data, headers, status }: AxiosResponse<Page<FilmType>> = await client.get('');
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        data.content
-            .map((buch) => buch.id)
-            .forEach((id) => {
-                expect(id).toBeDefined();
-            });
+        data.content.forEach((film) => {
+            expect(film.id).toBeDefined();
+            expect(film.drehbuch).toBeDefined();
+        });
     });
 
-    test.concurrent.each(titelArray)('Buecher mit Teil-Titel %s suchen', async (titel) => {
+    test.concurrent.each(titelArray)('Filme mit Teil-Titel %s suchen', async (titel) => {
         // given
         const params = new URLSearchParams({ titel });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, headers, status }: AxiosResponse<Page<FilmType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -72,16 +69,16 @@ describe('GET /rest', () => {
 
         expect(data).toBeDefined();
 
-        // Jedes Buch hat einen Titel mit dem Teilstring
+        // Jeder Film hat einen Titel mit dem Teilstring
         data.content
-            .map((buch) => buch.titel)
-            .forEach((tit) =>
-                expect(tit?.titel?.toLowerCase()).toStrictEqual(expect.stringContaining(titel)),
+            .map((film) => film.titel)
+            .forEach((filmTitel) =>
+                expect(filmTitel.toLowerCase()).toStrictEqual(expect.stringContaining(titel)),
             );
     });
 
     test.concurrent.each(titelNichtVorhanden)(
-        'Buecher zu nicht vorhandenem Teil-Titel %s suchen',
+        'Filme zu nicht vorhandenem Teil-Titel %s suchen',
         async (titel) => {
             // given
             const params = new URLSearchParams({ titel });
@@ -95,13 +92,13 @@ describe('GET /rest', () => {
         },
     );
 
-    test.concurrent.each(isbns)('Buch mit ISBN %s suchen', async (isbn) => {
+    test.concurrent.each(ratingMin)('Filme mit Mindest-Rating %i suchen', async (rating) => {
         // given
-        const params = new URLSearchParams({ isbn });
+        const params = new URLSearchParams({ rating: rating.toString() });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, headers, status }: AxiosResponse<Page<FilmType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -109,60 +106,37 @@ describe('GET /rest', () => {
 
         expect(data).toBeDefined();
 
-        // 1 Buch mit der ISBN
-        const buecher = data.content;
-
-        expect(buecher).toHaveLength(1);
-
-        const [buch] = buecher;
-        const isbnFound = buch?.isbn;
-
-        expect(isbnFound).toBe(isbn);
+        // Jeder Film hat mindestens das gesuchte Rating
+        data.content
+            .map((film) => film.rating)
+            .forEach((filmRating) => expect(filmRating).toBeGreaterThanOrEqual(rating));
     });
 
-    test.concurrent.each(ratingMin)('Buecher mit Mindest-"rating" %i suchen', async (rating) => {
+    test.concurrent.each(dauerMax)('Filme mit max. Dauer %d suchen', async (dauer) => {
         // given
-        const params = new URLSearchParams({ rating: rating.toString() });
+        const params = new URLSearchParams({ dauer: dauer.toString() });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, status, headers }: AxiosResponse<Page<FilmType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        // Jedes Buch hat eine Bewertung >= rating
+        // Jeder Film hat höchstens die gesuchte Laufzeit
         data.content
-            .map((buch) => buch.rating)
-            .forEach((rat) => expect(rat).toBeGreaterThanOrEqual(rating));
+            .map((film) => film.dauer ?? 0)
+            .forEach((filmDauer) => expect(filmDauer).toBeLessThanOrEqual(dauer));
     });
 
-    test.concurrent.each(preisMax)('Buecher mit max. Preis %d suchen', async (preis) => {
+    test.concurrent.each(genres)('Mindestens ein Film mit Genre %s', async (genre) => {
         // given
-        const params = new URLSearchParams({ preis: preis.toString() });
+        const params = new URLSearchParams({ genre });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, status, headers }: AxiosResponse<Page<BuchType>> = await client.get(url);
-
-        // then
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
-
-        // Jedes Buch hat einen Preis <= preis
-        data.content
-            .map((buch) => buch?.preis ?? 0)
-            .forEach((pr) => expect(Number(pr)).toBeLessThanOrEqual(preis));
-    });
-
-    test.concurrent.each(schlagwoerter)('Mind. 1 Buch mit Schlagwort %s', async (schlagwort) => {
-        // given
-        const params = new URLSearchParams({ [schlagwort]: 'true' });
-        const url = `${restURL}?${params}`;
-
-        // when
-        const { data, status, headers }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, status, headers }: AxiosResponse<Page<FilmType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -171,18 +145,18 @@ describe('GET /rest', () => {
         // JSON-Array mit mind. 1 JSON-Objekt
         expect(data).toBeDefined();
 
-        // Jedes Buch hat im Array der Schlagwoerter z.B. "javascript"
+        // Jeder Film enthält das gesuchte Genre
         data.content
-            .map((buch) => buch.schlagwoerter)
-            .forEach((sw) =>
-                expect(sw).toStrictEqual(expect.arrayContaining([schlagwort.toUpperCase()])),
+            .map((film) => film.genres)
+            .forEach((filmGenres) =>
+                expect(filmGenres).toStrictEqual(expect.arrayContaining([genre.toUpperCase()])),
             );
     });
 
-    test.concurrent.each(schlagwoerterNichtVorhanden)(
-        'Keine Buecher zu einem nicht vorhandenen Schlagwort',
-        async (schlagwort) => {
-            const params = new URLSearchParams({ [schlagwort]: 'true' });
+    test.concurrent.each(genresNichtVorhanden)(
+        'Keine Filme zu einem nicht vorhandenen Genre',
+        async (genre) => {
+            const params = new URLSearchParams({ genre });
             const url = `${restURL}?${params}`;
 
             // when
@@ -193,7 +167,7 @@ describe('GET /rest', () => {
         },
     );
 
-    test.concurrent('Keine Buecher zu einer nicht-vorhandenen Property', async () => {
+    test.concurrent('Keine Filme zu einer nicht-vorhandenen Property', async () => {
         // given
         const params = new URLSearchParams({ foo: 'bar' });
         const url = `${restURL}?${params}`;

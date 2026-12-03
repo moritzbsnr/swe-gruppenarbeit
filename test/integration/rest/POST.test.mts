@@ -17,7 +17,7 @@
 import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
 import { BEARER, LOCATION } from '../constants.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { type BuchNeuType } from '../../../src/buch/validation/buch-validation.mts';
+import { type FilmNeuType } from '../../../src/buch/validation/film-validation.mts';
 import { type ProblemDetails } from '../../../src/problem-details.mts';
 import { client } from './client.mts';
 import { getToken } from './token.mts';
@@ -26,58 +26,36 @@ import { idPattern } from '../../../src/buch/router/create-base-url.mts';
 // -----------------------------------------------------------------------------
 // T e s t d a t e n
 // -----------------------------------------------------------------------------
-const neuesBuch: Omit<BuchNeuType, 'datum'> & {
-    datum: string;
-} = {
-    isbn: '978-0-007-00644-1',
+const schauspieler = [
+    { vorname: 'Schauspiel', nachname: 'Eins', rolle: 'Hauptrolle' },
+    { vorname: 'Schauspiel', nachname: 'Zwei', rolle: 'Nebenrolle' },
+];
+const neuerFilm: FilmNeuType = {
+    titel: 'Film POST',
     rating: 1,
-    art: 'HARDCOVER',
-    preis: 99.99,
-    rabatt: 0.0123,
-    lieferbar: true,
-    datum: '2025-02-28T00:00:00Z',
-    homepage: 'https://post.rest',
-    schlagwoerter: ['JAVASCRIPT', 'TYPESCRIPT'],
-    titel: {
-        titel: 'Titelpost',
-        untertitel: 'untertitelpos',
+    erscheinungsdatum: new Date('2025-02-28T00:00:00Z'),
+    dauer: 99,
+    genres: ['DRAMA'],
+    drehbuch: {
+        autor: 'Test Autor',
+        sprache: 'Deutsch',
+        seitenanzahl: 90,
     },
-    abbildungen: [
-        {
-            beschriftung: 'Abb. 1',
-            contentType: 'img/png',
-        },
-    ],
+    schauspieler,
 };
-const neuesBuchInvalid: Record<string, unknown> = {
-    isbn: 'falsche-ISBN',
+const neuerFilmInvalid: Record<string, unknown> = {
+    titel: '',
     rating: -1,
-    art: 'UNSICHTBAR',
-    preis: -1,
-    rabatt: 2,
-    lieferbar: true,
-    datum: '12345-123-123',
-    homepage: 'anyHomepage',
-    titel: {
-        titel: '?!',
-        untertitel: 'Untertitelinvalid',
+    erscheinungsdatum: '12345-123-123',
+    dauer: 0,
+    drehbuch: {
+        autor: '',
+        // Testet den Grenzfall unmittelbar über der maximalen Sprachlänge.
+        // oxlint-disable-next-line no-magic-numbers
+        sprache: 'x'.repeat(41),
+        seitenanzahl: 0,
     },
-};
-const neuesBuchIsbnExistiert: Omit<BuchNeuType, 'datum'> & { datum: string } = {
-    isbn: '978-3-897-22583-1',
-    rating: 1,
-    art: 'EPUB',
-    preis: 99.99,
-    rabatt: 0.09,
-    lieferbar: true,
-    datum: '2025-02-28T00:00:00Z',
-    homepage: 'https://post.isbn/',
-    schlagwoerter: ['JAVASCRIPT', 'TYPESCRIPT'],
-    titel: {
-        titel: 'Titelpostisbn',
-        untertitel: 'Untertitelpostisbn',
-    },
-    abbildungen: [],
+    schauspieler: [{ nachname: '' }],
 };
 
 // -----------------------------------------------------------------------------
@@ -91,13 +69,13 @@ describe('POST /rest', () => {
         token = await getToken('admin', 'p');
     });
 
-    test('Neues Buch', async () => {
+    test('Neuen Film mit Drehbuch und Schauspielern anlegen', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
 
         // when
-        const response = await client.post('', neuesBuch, { headers });
+        const response = await client.post('', neuerFilm, { headers });
 
         // then
         const { status } = response;
@@ -117,28 +95,34 @@ describe('POST /rest', () => {
 
         expect(idStr).toBeDefined();
         expect(idPattern.test(idStr ?? '')).toBe(true);
+
+        const { data: film, status: getStatus } = await client.get(`/${idStr}`);
+        expect(getStatus).toBe(HttpStatusCode.Ok);
+        expect(film.titel).toBe(neuerFilm.titel);
+        expect(film.drehbuch.autor).toBe(neuerFilm.drehbuch.autor);
+        expect(film.schauspieler).toHaveLength(schauspieler.length);
     });
 
-    test('Neues Buch mit ungueltigen Daten', async () => {
+    test('Neuen Film mit ungueltigen Daten anlegen', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
 
         const expectedPaths = [
-            'isbn',
-            'rating',
-            'art',
-            'preis',
-            'rabatt',
-            'datum',
-            'homepage',
             'titel',
+            'rating',
+            'erscheinungsdatum',
+            'dauer',
+            'drehbuch',
+            'drehbuch',
+            'drehbuch',
+            'schauspieler',
         ];
 
         // when
         const { data, status }: AxiosResponse<ProblemDetails> = await client.post(
             '',
-            neuesBuchInvalid,
+            neuerFilmInvalid,
             { headers },
         );
 
@@ -155,38 +139,21 @@ describe('POST /rest', () => {
         expect(paths).toStrictEqual(expect.arrayContaining(expectedPaths));
     });
 
-    test('Neues Buch, aber die ISBN existiert bereits', async () => {
-        // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
-
+    test.concurrent('Neuen Film ohne Token anlegen', async () => {
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.post(
-            '',
-            neuesBuchIsbnExistiert,
-            { headers },
-        );
-
-        // then
-        expect(status).toBe(HttpStatusCode.UnprocessableContent);
-        expect(data.detail).toStrictEqual(expect.stringContaining('ISBN'));
-    });
-
-    test.concurrent('Neues Buch, aber ohne Token', async () => {
-        // when
-        const { status } = await client.post('', neuesBuch);
+        const { status } = await client.post('', neuerFilm);
 
         // then
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test.concurrent('Neues Buch, aber mit falschem Token', async () => {
+    test.concurrent('Neuen Film mit falschem Token anlegen', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
 
         // when
-        const { status } = await client.post('', neuesBuch, { headers });
+        const { status } = await client.post('', neuerFilm, { headers });
 
         // then
         expect(status).toBe(HttpStatusCode.Unauthorized);
