@@ -16,53 +16,40 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type BuchNeuType } from '../../src/buch/validation/buch-validation.mts';
+import { type FilmNeuType } from '../../src/buch/validation/film-validation.mts';
 import { type Options } from 'k6/options';
 // @ts-expect-error https://github.com/grafana/k6-jslib-testing
 import { expect } from 'https://jslib.k6.io/k6-testing/0.6.1/index.js';
-import { generateISBN } from './isbn_generate.ts';
 import http from 'k6/http';
 import { sleep } from 'k6';
 
 const baseUrl = 'https://localhost:3000';
 const restUrl = `${baseUrl}/rest`;
-const graphqlUrl = `${baseUrl}/graphql`;
 const tokenUrl = `${baseUrl}/auth/token`;
 const dbPopulateUrl = `${baseUrl}/dev/db_populate`;
 
 const ids = [1, 20, 30, 40, 50, 60, 70, 80, 90];
 const titelArray = ['a', 'l', 't', 'i', 'v'];
 const titelNichtVorhanden = ['qqq', 'xxx', 'yyy', 'zzz'];
-const isbns = [
-    '978-3-897-22583-1',
-    '978-3-827-31552-6',
-    '978-0-201-63361-0',
-    '978-0-007-09732-6',
-    '978-3-824-40481-0',
-    '978-3-540-43081-0',
-];
-const schlagwoerter = ['javascript', 'typescript', 'java', 'python'];
-const neuesBuch: Omit<BuchNeuType, 'datum'> & {
-    datum: string;
+const ratingMin = [3, 4];
+const dauerMax = [100, 150];
+const genres = ['DRAMA', 'THRILLER', 'KOMOEDIE', 'WESTERN'];
+const neuerFilm: Omit<FilmNeuType, 'erscheinungsdatum'> & {
+    erscheinungsdatum: string;
 } = {
-    isbn: 'TBD',
+    titel: 'Film k6',
     rating: 1,
-    art: 'HARDCOVER',
-    preis: 111.11,
-    rabatt: 0.011,
-    lieferbar: true,
-    datum: '2025-02-28T00:00:00Z',
-    homepage: 'https://post.rest',
-    schlagwoerter: [],
-    titel: {
-        titel: 'Titelk6',
-        untertitel: 'untertitelk6',
+    erscheinungsdatum: '2025-02-28T00:00:00Z',
+    dauer: 99,
+    genres: ['DRAMA'],
+    drehbuch: {
+        autor: 'Autor k6',
+        sprache: 'Deutsch',
+        seitenanzahl: 90,
     },
-    abbildungen: [
-        {
-            beschriftung: 'Abb. 1: k6',
-            contentType: 'img/png',
-        },
+    schauspieler: [
+        { vorname: 'Schauspiel', nachname: 'Eins', rolle: 'Hauptrolle' },
+        { vorname: 'Schauspiel', nachname: 'Zwei', rolle: 'Nebenrolle' },
     ],
 };
 
@@ -133,8 +120,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        get_isbn: {
-            exec: 'getByISBN',
+        get_rating: {
+            exec: 'getByRating',
             executor: 'ramping-vus',
             stages: [
                 { target: 10, duration: rampUpDuration },
@@ -142,8 +129,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        get_schlagwort: {
-            exec: 'getBySchlagwort',
+        get_dauer: {
+            exec: 'getByDauer',
             executor: 'ramping-vus',
             stages: [
                 { target: 15, duration: rampUpDuration },
@@ -151,8 +138,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        post_buch: {
-            exec: 'postBuch',
+        get_genre: {
+            exec: 'getByGenre',
             executor: 'ramping-vus',
             stages: [
                 { target: 3, duration: rampUpDuration },
@@ -160,30 +147,12 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        query_buch: {
-            exec: 'queryBuch',
+        post_film: {
+            exec: 'postFilm',
             executor: 'ramping-vus',
             stages: [
                 { target: 3, duration: rampUpDuration },
-                { target: 3, duration: '22s' },
-                { target: 0, duration: rampDownDuration },
-            ],
-        },
-        query_buecher: {
-            exec: 'queryBuecher',
-            executor: 'ramping-vus',
-            stages: [
-                { target: 5, duration: rampUpDuration },
-                { target: 5, duration: '22s' },
-                { target: 0, duration: rampDownDuration },
-            ],
-        },
-        query_buecher_nicht_vorhanden: {
-            exec: 'queryBuecherNichtVorhanden',
-            executor: 'ramping-vus',
-            stages: [
-                { target: 2, duration: rampUpDuration },
-                { target: 2, duration: '22s' },
+                { target: 3, duration: steadyDuration },
                 { target: 0, duration: rampDownDuration },
             ],
         },
@@ -266,10 +235,10 @@ export function getByTitelNichtVorhanden() {
     sleep(1);
 }
 
-// GET /rest?isbn=<value>
-export function getByISBN() {
-    const isbn = isbns[Math.floor(Math.random() * isbns.length)];
-    const response = http.get(`${restUrl}?isbn=${isbn}`);
+// GET /rest?rating=<minimum>
+export function getByRating() {
+    const rating = ratingMin[Math.floor(Math.random() * ratingMin.length)];
+    const response = http.get(`${restUrl}?rating=${rating}`);
 
     const { status, headers } = response;
     expect(status).toBe(200);
@@ -277,10 +246,10 @@ export function getByISBN() {
     sleep(1);
 }
 
-// GET /rest?<schlagwort>=true
-export function getBySchlagwort() {
-    const schlagwort = schlagwoerter[Math.floor(Math.random() * schlagwoerter.length)];
-    const response = http.get(`${restUrl}?${schlagwort}=true`);
+// GET /rest?dauer=<maximum>
+export function getByDauer() {
+    const dauer = dauerMax[Math.floor(Math.random() * dauerMax.length)];
+    const response = http.get(`${restUrl}?dauer=${dauer}`);
 
     const { status, headers } = response;
     expect(status).toBe(200);
@@ -288,13 +257,19 @@ export function getBySchlagwort() {
     sleep(1);
 }
 
-// POST /rest
-export function postBuch() {
-    const schlagwort = schlagwoerter[Math.floor(Math.random() * schlagwoerter.length)];
-    const buch = { ...neuesBuch };
-    buch['isbn'] = generateISBN();
-    buch['schlagwoerter'] = [schlagwort?.toUpperCase() ?? 'N/A'];
+// GET /rest?genre=<value>
+export function getByGenre() {
+    const genre = genres[Math.floor(Math.random() * genres.length)];
+    const response = http.get(`${restUrl}?genre=${genre}`);
 
+    const { status, headers } = response;
+    expect(status).toBe(200);
+    expect(headers['Content-Type']).toContain('application/json');
+    sleep(1);
+}
+
+// POST /rest: Film mit Drehbuch und Schauspielern
+export function postFilm() {
     const body = {
         username: 'admin',
         password: 'p',
@@ -307,99 +282,12 @@ export function postBuch() {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
     };
-    const response = http.post(restUrl, JSON.stringify(buch), {
+    const response = http.post(restUrl, JSON.stringify(neuerFilm), {
         headers: requestHeaders,
     });
 
     const { status, headers } = response;
     expect(status).toBe(201);
     expect(headers['Location']).toContain(restUrl);
-    sleep(1);
-}
-
-// POST /graphql query "buch"
-export function queryBuch() {
-    const id = ids[Math.floor(Math.random() * ids.length)];
-    const body = {
-        query: `
-            {
-                buch(id: "${id}") {
-                    version
-                    isbn
-                    rating
-                    art
-                    preis
-                    lieferbar
-                    datum
-                    homepage
-                    schlagwoerter
-                    titel {
-                        titel
-                    }
-                    rabatt(short: true)
-                }
-            }
-        `,
-    };
-    const requestHeaders = { 'Content-Type': 'application/json' };
-
-    const response = http.post(graphqlUrl, JSON.stringify(body), {
-        headers: requestHeaders,
-    });
-
-    const { status, headers } = response;
-    expect(status).toBe(200);
-    expect(headers['Content-Type']).toContain('application/json');
-    sleep(1);
-}
-
-// POST /graphql query "buecher"
-export function queryBuecher() {
-    const titel = titelArray[Math.floor(Math.random() * titelArray.length)];
-    const body = {
-        query: `
-            {
-                buecher(suchparameter: {
-                    titel: "${titel}"
-                }) {
-                    art
-                    schlagwoerter
-                    titel {
-                        titel
-                    }
-                }
-            }
-        `,
-    };
-    const requestHeaders = { 'Content-Type': 'application/json' };
-
-    const response = http.post(graphqlUrl, JSON.stringify(body), {
-        headers: requestHeaders,
-    });
-
-    const { status, headers } = response;
-    expect(status).toBe(200);
-    expect(headers['Content-Type']).toContain('application/json');
-    sleep(1);
-}
-
-// POST /graphql query "buecher" nicht gefunden
-export function queryBuecherNichtVorhanden() {
-    const body = {
-        query: `
-            {
-                buecher(suchparameter: {
-                    titel: "NICHT_VORHANDEN"
-                }) {
-                    schlagwoerter
-                }
-            }
-        `,
-    };
-    const headers = { 'Content-Type': 'application/json' };
-
-    const response = http.post(graphqlUrl, JSON.stringify(body), { headers });
-
-    expect(response.status).toBe(200);
     sleep(1);
 }
