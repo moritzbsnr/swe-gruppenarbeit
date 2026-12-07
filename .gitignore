@@ -18,7 +18,7 @@ dependency-check-report.html
 dependencies.svg
 
 # Sensible Daten (Passwort, Token, private Schluessel)
-extras/compose/buch/.env
+extras/compose/film/.env
 extras/compose/keycloak/tls/key.pem
 extras/compose/postgres/password.txt
 extras/compose/postgres/init/tls/server.key

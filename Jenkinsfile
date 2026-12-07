@@ -26,7 +26,7 @@ pipeline {
 
     // globale Umgebungsvariable:
     //environment {
-    //    DATABASE_URL = 'postgresql://buch:p@localhost/buch?schema=buch&connection_limit=10&sslnegotiation=direct&sslcert=../src/config/resources/postgresql/certificate.cer'
+    //    DATABASE_URL = 'postgresql://film:p@localhost/film?schema=film&connection_limit=10&sslnegotiation=direct&sslcert=../src/config/resources/postgresql/certificate.cer'
     //}
 
     options {
@@ -61,14 +61,14 @@ pipeline {
 
                 // https://www.jenkins.io/doc/pipeline/steps/git
                 // "named arguments" statt Funktionsaufruf mit Klammern
-                git url: 'https://github.com/juergenzimmermann/buch', branch: 'main', poll: true
+                git url: 'https://github.com/moritzbsnr/swe-gruppenarbeit', branch: 'main', poll: true
             }
         }
 
         stage('Install Deps') {
             // Stage-spezifische Umgebungsvariable
             environment {
-                DATABASE_URL = 'postgresql://buch:p@localhost/buch?schema=buch&connection_limit=10&sslnegotiation=direct&sslcert=../src/config/resources/postgresql/certificate.cer'
+                DATABASE_URL = 'postgresql://film:p@localhost/film?schema=film&connection_limit=10&sslnegotiation=direct&sslcert=../src/config/resources/postgresql/certificate.cer'
             }
 
             steps {
@@ -120,7 +120,7 @@ pipeline {
                 }
 
                 // /var/jenkins_home ist das Homedirectory vom User "jenkins"
-                // /var/jenkins_home/workspace/buch (siehe "pwd" oben)
+                // /var/jenkins_home/workspace/film (siehe "pwd" oben)
                 echo "DATABASE_URL = ${env.DATABASE_URL}"
                 sh '''
                     cat package.json
@@ -178,14 +178,14 @@ pipeline {
 
                 success {
                     script {
-                        if (fileExists("${env.WORKSPACE}/buch.zip")) {
-                            sh 'rm buch.zip'
+                        if (fileExists("${env.WORKSPACE}/film.zip")) {
+                            sh 'rm film.zip'
                         }
                     }
                     // https://www.jenkins.io/doc/pipeline/steps/pipeline-utility-steps/#zip-create-zip-file
-                    zip zipFile: 'buch.zip', archive: false, dir: 'dist'
-                    // jobs/buch/builds/.../archive/buch.zip
-                    archiveArtifacts 'buch.zip'
+                    zip zipFile: 'film.zip', archive: false, dir: 'dist'
+                    // jobs/film/builds/.../archive/film.zip
+                    archiveArtifacts 'film.zip'
                 }
             }
         }
@@ -194,7 +194,7 @@ pipeline {
             steps {
                 echo 'TODO: Docker-Image bauen'
                 // https://www.jenkins.io/doc/book/pipeline/docker/#building-containers
-                // def image = docker.build("juergenzimmermann/buch:${env.BUILD_ID}")
+                // def image = docker.build("juergenzimmermann/film:${env.BUILD_ID}")
                 // image.push()
                 // image.push('latest')
             }

@@ -16,14 +16,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Aufruf:   docker build --tag juergenzimmermann/buch:2026.10.1-alpine -f Dockerfile.alpine .
+# Aufruf:   docker build --tag juergenzimmermann/film:2026.10.1-alpine -f Dockerfile.alpine .
 #               ggf. --progress=plain
 #               ggf. --no-cache
 #
 #           Windows:   Get-Content Dockerfile.alpine | docker run --rm --interactive hadolint/hadolint:v2.15.1-debian
 #           macOS:     cat Dockerfile.alpine | docker run --rm --interactive hadolint/hadolint:v2.15.1-debian
 #
-#           docker debug juergenzimmermann/buch:2026.10.1-alpine
+#           docker debug juergenzimmermann/film:2026.10.1-alpine
 #           docker network ls
 
 # https://docs.docker.com/engine/reference/builder/#syntax
@@ -167,8 +167,8 @@ HEALTHCHECK --interval=30s --timeout=3s --retries=1 \
 # https://specs.opencontainers.org/image-spec/annotations
 # https://spdx.org/licenses
 # MAINTAINER ist deprecated https://docs.docker.com/engine/reference/builder/#maintainer-deprecated
-LABEL org.opencontainers.image.title="buch" \
-  org.opencontainers.image.description="Appserver buch mit Basis-Image Alpine" \
+LABEL org.opencontainers.image.title="film" \
+  org.opencontainers.image.description="Appserver film mit Basis-Image Alpine" \
   org.opencontainers.image.version="2026.10.1-alpine" \
   org.opencontainers.image.licenses="GPL-3.0-or-later" \
   org.opencontainers.image.authors="Juergen.Zimmermann@h-ka.de"

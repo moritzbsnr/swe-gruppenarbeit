@@ -26,22 +26,22 @@ group "default" {
   # targets = ["hardened", "trixie", "alpine", "bun"]
 }
 target "hardened" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-hardened"]
+  tags = ["docker.io/juergenzimmermann/film:2026.10.1-hardened"]
   #dockerfile = "Dockerfile"
   #no-cache = true
 }
 
 target "trixie" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-trixie"]
+  tags = ["docker.io/juergenzimmermann/film:2026.10.1-trixie"]
   dockerfile = "Dockerfile.trixie"
 }
 
 target "alpine" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-alpine"]
+  tags = ["docker.io/juergenzimmermann/film:2026.10.1-alpine"]
   dockerfile = "Dockerfile.alpine"
 }
 
 target "bun" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-bun"]
+  tags = ["docker.io/juergenzimmermann/film:2026.10.1-bun"]
   dockerfile = "Dockerfile.bun"
 }
