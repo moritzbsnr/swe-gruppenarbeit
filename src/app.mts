@@ -39,7 +39,6 @@ import { router as devRouter } from './config/dev/dev-router.mts';
 import { router as filmWriteRouter } from './film/router/film-write-router.mts';
 import { getConfig } from './config/config.mts';
 import { getLogger } from './logger/logger.mts';
-import { graphqlApp } from './film/graphql/graphql-app.mts';
 import { router as healthRouter } from './admin/health-router.mts';
 import { paths } from './config/paths.mts';
 import { router as prometheusRouter } from './monitoring/prometheus-router.mts';
@@ -91,8 +90,7 @@ app.route(paths.rest, router);
 app.route(paths.rest, filmWriteRouter);
 app.route(paths.health, healthRouter);
 app.route(paths.auth, authRouter);
-// Yoga baut eine Hono-App mit Basispfad "/graphql"
-app.route('/', graphqlApp);
+// GraphQL ist fuer die Abgabe nicht vorgesehen und deshalb nicht eingebunden
 app.route('/prometheus', prometheusRouter);
 
 // "Top-level await"

@@ -44,7 +44,14 @@ export default defineConfig({
         node: true,
     },
 
-    ignorePatterns: ['drizzle.config.ts', 'test/lasttest/script.ts', 'extras/doc/api/*.js'],
+    ignorePatterns: [
+        'drizzle.config.ts',
+        'test/lasttest/script.ts',
+        'extras/doc/api/*.js',
+        // GraphQL ist fuer die Abgabe nicht vorgesehen
+        'src/film/graphql/**',
+        'test/integration/graphql/**',
+    ],
 
     // https://oxc.rs/docs/guide/usage/linter/config-file-reference.html#options
     options: {

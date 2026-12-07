@@ -110,7 +110,7 @@ export const token = async ({ username, password }: TokenData) => {
         return;
     }
 
-    const responseBody = await response.json();
+    const responseBody = (await response.json()) as Record<string, unknown>;
     logPayload(responseBody);
     logger.debug('token: responseBody=%o', responseBody);
     return responseBody;

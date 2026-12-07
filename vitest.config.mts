@@ -52,6 +52,8 @@ export default defineConfig({
                 test: {
                     name: 'integration',
                     include: ['test/integration/*.test.mts', 'test/integration/*/*.test.mts'],
+                    // GraphQL ist fuer die Abgabe nicht vorgesehen
+                    exclude: ['test/integration/graphql/**'],
 
                     // https://vitest.dev/config/globalsetup.html
                     globalSetup: './test/integration/setup.global.mts',

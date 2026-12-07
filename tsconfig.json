@@ -10,6 +10,8 @@
     "@tsconfig/node-ts"
   ],
   "include": ["src/**/*", "test/**/*", "scripts/*"],
+  // GraphQL ist fuer die Abgabe nicht vorgesehen
+  "exclude": ["src/film/graphql", "test/integration/graphql"],
   "compilerOptions": {
     // uebersetzter JS-Code im Hinblick auf Module. "nodenext" erfordert dasselbe fuer "moduleResolution"
     "module": "nodenext",
