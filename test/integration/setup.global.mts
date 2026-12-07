@@ -15,9 +15,9 @@
 
 // https://vitest.dev/config/#globalsetup
 
-import { BEARER, baseURL } from './constants.mjs';
+import { BEARER, baseURL } from './constants.mts';
 import axios, { AxiosHeaders, type AxiosResponse } from 'axios';
-import { getToken } from './rest/token.mjs';
+import { getToken } from './rest/token.mts';
 
 // "Accept: APPLICATION_JSON" ist default https://axios.rest/pages/advanced/request-config.html#headers
 const client = axios.create({

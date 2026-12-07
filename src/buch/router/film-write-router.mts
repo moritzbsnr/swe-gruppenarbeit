@@ -19,18 +19,18 @@ import {
     deleteFn,
     insert,
     update,
-} from '../service/film-write-service.mjs';
+} from '../service/film-write-service.mts';
 import {
     FilmNeuSchema,
     type FilmNeuType,
     FilmUpdateSchema,
     type FilmUpdateType,
-} from '../validation/film-validation.mjs';
-import { badRequest, createProblemDetails, preconditionRequired } from '../../problem-details.mjs';
+} from '../validation/film-validation.mts';
+import { badRequest, createProblemDetails, preconditionRequired } from '../../problem-details.mts';
 import { Hono } from 'hono';
-import { createBaseUrl } from './create-base-url.mjs';
-import { getLogger } from '../../logger/logger.mjs';
-import { rolesRequired } from '../../security/roles-required.mjs';
+import { createBaseUrl } from './create-base-url.mts';
+import { getLogger } from '../../logger/logger.mts';
+import { rolesRequired } from '../../security/roles-required.mts';
 
 /**
  * Router für die Verwaltung von Filmen.

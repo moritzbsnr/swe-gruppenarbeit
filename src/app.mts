@@ -31,7 +31,7 @@ import {
 import { BadRequestError } from './buch/router/errors.mts';
 import { type ZodError } from 'zod';
 import { router as authRouter } from './security/auth-router.mts';
-import { router as buchWriteRouter } from './buch/router/film-write-router.mjs';
+import { router as buchWriteRouter } from './buch/router/film-write-router.mts';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { corsOptions } from './config/cors-options.mts'; // oxlint-disable-line import/max-dependencies
@@ -45,7 +45,7 @@ import { paths } from './config/paths.mts';
 import { router as prometheusRouter } from './monitoring/prometheus-router.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
-import { router } from './buch/router/film-router.mjs';
+import { router } from './buch/router/film-router.mts';
 import { secureHeaders } from 'hono/secure-headers';
 import { showRoutes } from 'hono/dev';
 import { trackMetrics } from './monitoring/prometheus-metrics.mts';

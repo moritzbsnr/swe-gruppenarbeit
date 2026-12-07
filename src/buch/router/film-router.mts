@@ -18,12 +18,12 @@
  * @packageDocumentation
  */
 
-import { find, findByIdMitSchauspieler, findFileByFilmId } from '../service/film-service.mjs';
-import { BadRequestError } from './errors.mjs';
+import { find, findByIdMitSchauspieler, findFileByFilmId } from '../service/film-service.mts';
+import { BadRequestError } from './errors.mts';
 import { Hono } from 'hono';
-import { createPage } from './page.mjs';
-import { createPageable } from '../service/pageable.mjs';
-import { getLogger } from '../../logger/logger.mjs';
+import { createPage } from './page.mts';
+import { createPageable } from '../service/pageable.mts';
+import { getLogger } from '../../logger/logger.mts';
 
 /**
  * Router für die Verwaltung von Filmen.
