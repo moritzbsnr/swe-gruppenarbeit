@@ -1,0 +1,52 @@
+info:
+  name: Neuer Film ohne Token
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: ""
+      value: ""
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "titel": "Filmpost",
+        "rating": 4,
+        "erscheinungsdatum": "2025-02-28T00:00:00Z",
+        "dauer": 110,
+        "genres": [
+          "DRAMA",
+          "THRILLER"
+        ],
+        "drehbuch": {
+          "autor": "Autorpost",
+          "sprache": "Deutsch",
+          "seitenanzahl": 120
+        },
+        "schauspieler": [
+          {
+            "vorname": "Vorname",
+            "nachname": "Nachnamepost",
+            "rolle": "Hauptrolle"
+          }
+        ]
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: application/problem+json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

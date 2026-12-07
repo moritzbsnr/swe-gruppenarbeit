@@ -1,0 +1,44 @@
+info:
+  name: Film 30 ändern
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{restUrl}}/:id"
+  headers:
+    - name: If-Match
+      value: '"0"'
+  params:
+    - name: id
+      value: "30"
+      type: path
+  body:
+    type: json
+    data: |
+      {
+        "titel": "Lola rennt (Update)",
+        "rating": 5,
+        "erscheinungsdatum": "1998-08-20T00:00:00Z",
+        "dauer": 81,
+        "genres": [
+          "THRILLER"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+    - expression: res.body
+      operator: isString
+    - expression: res.body
+      operator: isEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

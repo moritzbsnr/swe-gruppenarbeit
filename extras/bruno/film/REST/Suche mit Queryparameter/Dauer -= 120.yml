@@ -1,0 +1,46 @@
+info:
+  name: Dauer <= 120
+  type: http
+  seq: 32
+
+http:
+  method: GET
+  url: "{{restUrl}}?dauer=120"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: dauer
+      value: "120"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Body: Dauer <= 120 und ID', () => {
+          res.getBody()
+            .content
+            .forEach(film => {
+              expect(film.dauer).to.be.lte(120);
+              expect(film.id).to.be.above(0);
+            });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/json(; charset=utf-8)?$
+    - expression: res.body.content
+      operator: isArray
+    - expression: res.body.content
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
