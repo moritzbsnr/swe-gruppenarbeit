@@ -212,9 +212,6 @@ importers:
       hono:
         specifier: 5.0.0-rc.0
         version: 5.0.0-rc.0
-      isbn3:
-        specifier: 2.0.13
-        version: 2.0.13
       jose:
         specifier: 6.2.15
         version: 6.2.15
@@ -2072,11 +2069,6 @@ packages:
   is-unicode-supported@1.3.0:
     resolution: {integrity: sha512-43r2mRvz+8JRIKnWJ+3j8JtjRKZ6GmjzfaE/qiBJnikNnYv/6bagRJ1kUhNk8R5EX/GkobD+r+sfxCPJsiKBLQ==}
     engines: {node: '>=12'}
-
-  isbn3@2.0.13:
-    resolution: {integrity: sha512-Zv06yo39b1/+I7o7d1A7L5UpQqz5Yo/B2SykEDAwHAQFImN+CIuOJqWj/8aYK4i1YOFD8LNBObKC1MQtzj7aOQ==}
-    engines: {node: '>= 6.4.0'}
-    hasBin: true
 
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
@@ -3988,8 +3980,6 @@ snapshots:
   is-number@7.0.0: {}
 
   is-unicode-supported@1.3.0: {}
-
-  isbn3@2.0.13: {}
 
   isexe@2.0.0: {}
 

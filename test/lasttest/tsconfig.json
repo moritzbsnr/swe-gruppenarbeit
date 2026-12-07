@@ -2,7 +2,6 @@
   "extends": "../../tsconfig.json",
   "include": [
     "script.ts",
-    "isbn_generate.ts",
     "../../src/buch/router/buch-validation.mts"
   ],
   "compilerOptions": {
