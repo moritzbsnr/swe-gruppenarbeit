@@ -83,7 +83,7 @@ Beim Starten des Appservers wird außerdem mit _Prisma_ die DB-Verbindung
 aufgebaut. Der Benutzername und das Passwort sind in der Datei
 `src\config\db.ts` auf `admin` und `p` voreingestellt. Durch die Property
 `db.populate` in `src\config\resources\app.toml` wird festgelegt, ob die
-DB `buch` neu geladen wird.
+DB `film` neu geladen wird.
 
 Wenn der Appserver mit _Bun_ statt _Node_ gestartet werden soll, ruft man
 `bun run dev:bun` auf und muss die Umgebungsvariablen für die DB-URLs in `.env`
@@ -168,24 +168,24 @@ erstellt wurde, kann man mit _Hadolint_ überprüfen.
 ### Docker Compose
 
 Mit _Docker Compose_ und der Konfigurationsdatei `compose.yml` im Verzeichnis
-`extras\compose\buch` lässt sich der Container mit dem "hardened" Basis-Image mit
+`extras\compose\film` lässt sich der Container mit dem "hardened" Basis-Image mit
 _Node_ und _Debian Trixie (13) Slim_ folgendermaßen starten und später in einer
 weiteren PowerShell herunterfahren.
 
 Wenn das Image auf Basis von _Bun_ verwendet wird, sind folgende Anpassungen notwendig:
 
-- `extras\compose\buch\.env`: `DATABASE_URL` und `DATABASE_URL_ADMIN` ohne TLS setzen
-- `extras\compose\buch\compose.yml`: das Image auf Basis von _Bun_ verwenden.
+- `extras\compose\film\.env`: `DATABASE_URL` und `DATABASE_URL_ADMIN` ohne TLS setzen
+- `extras\compose\film\compose.yml`: das Image auf Basis von _Bun_ verwenden.
 
 ```shell
-    cd extras\compose\buch
+    cd extras\compose\film
 
-    # Shell fuer buch-Server mit Trixie-Image zzgl. DB-Server und Mailserver
+    # Shell fuer film-Server mit Trixie-Image zzgl. DB-Server und Mailserver
     docker compose up
 
     # Nur zur Fehlersuche: weitere Shell für bash/ash bei Trixie oder Alpine
-    cd extras\compose\buch
-    docker compose exec buch bash
+    cd extras\compose\film
+    docker compose exec film bash
         id
         env
         exit
@@ -198,8 +198,8 @@ Wenn das Image auf Basis von _Bun_ verwendet wird, sind folgende Anpassungen not
         nslookup postgres
         exit
 
-    # Shell: buch-Server einschl. DB-Server und Mailserver herunterfahren
-    cd extras\compose\buch
+    # Shell: film-Server einschl. DB-Server und Mailserver herunterfahren
+    cd extras\compose\film
     docker compose down
 ```
 
@@ -265,9 +265,9 @@ groben Überblick verschaffen, wieviele Sicherheitslücken in den Bibliotheken i
 Image enthalten sind:
 
 ```shell
-    docker scout quickview juergenzimmermann/buch:2026.10.1-hardened
-    docker scout quickview juergenzimmermann/buch:2026.10.1-trixie
-    docker scout quickview juergenzimmermann/buch:2026.10.1-alpine
+    docker scout quickview juergenzimmermann/film:2026.10.1-hardened
+    docker scout quickview juergenzimmermann/film:2026.10.1-trixie
+    docker scout quickview juergenzimmermann/film:2026.10.1-alpine
 ```
 
 Dabei bedeutet:
@@ -284,8 +284,8 @@ Die Details zu den CVE-Records im Image kann man durch das Unterkommando `cves`
 von _Scout_ auflisten:
 
 ```shell
-    docker scout cves juergenzimmermann/buch:2026.10.1-hardened
-    docker scout cves --format only-packages juergenzimmermann/buch:2026.10.1-hardened
+    docker scout cves juergenzimmermann/film:2026.10.1-hardened
+    docker scout cves --format only-packages juergenzimmermann/film:2026.10.1-hardened
 ```
 
 Statt der Kommandozeile kann man auch den Menüpunkt "Docker Scout" im

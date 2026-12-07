@@ -30,7 +30,7 @@ node "Hono" {
   [Yoga Server]
   [Resolver / Handler]
 
-  [BuchService]
+  [FilmService]
 
   [PrismaClient]
 
@@ -50,10 +50,10 @@ cloud {
     [nodemailer]
 }
 
-database "DB buch" {
-    [Tabelle \nbuch]
-    [Tabelle \ntitel]
-    [Tabelle \nabbildung]
+database "DB film" {
+    [Tabelle \nfilm]
+    [Tabelle \ndrehbuch]
+    [Tabelle \nschauspieler]
 }
 
 node {
@@ -69,24 +69,24 @@ RESTClient ~~> [Hono App]
 [MailService] ~[hidden]~> [jose \nissuer]
 [Middleware \nrolesAllowed()] ~~> [jose \nissuer]
 [Middleware \nrolesAllowed()] ..> [Router / Handler]
-[Router / Handler] ..> [BuchService]
+[Router / Handler] ..> [FilmService]
 
 GraphQLClient ~~> [Hono App]
 [Hono App] ..> [Yoga Server]
 [Yoga Server] ..> [Resolver / Handler]
-[Resolver / Handler] ..> [BuchService]
+[Resolver / Handler] ..> [FilmService]
 [Resolver / Handler] ~~> [jose \nissuer]
 
-[BuchService] ..> [PrismaClient]
+[FilmService] ..> [PrismaClient]
 
 [PrismaClient] ~~> [Prisma]
-[Prisma] ~~> [Tabelle \nbuch]
-[Prisma] ~~> [Tabelle \ntitel]
-[Prisma] ~~> [Tabelle \nabbildung]
+[Prisma] ~~> [Tabelle \nfilm]
+[Prisma] ~~> [Tabelle \ndrehbuch]
+[Prisma] ~~> [Tabelle \nschauspieler]
 
 [jose \nissuer] ~~> [Keycloak]
 
-[BuchService] ..> [MailService]
+[FilmService] ..> [MailService]
 [MailService] ~~> [nodemailer]
 [nodemailer] ~~> [Mailserver]
 

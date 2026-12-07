@@ -30,16 +30,16 @@ package generated.prisma {
   class Prisma
   note left: + bedeutet innere Klasse
 
-  class BuchCreateInput
-  class BuchUpdateInput
-  Prisma +-- BuchCreateInput
-  Prisma +-- BuchUpdateInput
+  class FilmCreateInput
+  class FilmUpdateInput
+  Prisma +-- FilmCreateInput
+  Prisma +-- FilmUpdateInput
 
 }
 
-package buch {
+package film {
   package service {
-    class BuchWriteService << control >>
+    class FilmWriteService << control >>
   }
 
   package router #DDDDDD {
@@ -50,26 +50,26 @@ package buch {
     post .down[hidden].> put
     put .down[hidden].> delete
 
-    post .right[hidden].> BuchWriteService
-    delete .right[hidden].> BuchWriteService
+    post .right[hidden].> FilmWriteService
+    delete .right[hidden].> FilmWriteService
     delete .down[hidden].> Prisma
 
     post .up.> Promise
     post .right.> Context
     post .right.> JSONRespondReturn
-    post .right.> BuchWriteService
-    post .down.> BuchCreateInput
+    post .right.> FilmWriteService
+    post .down.> FilmCreateInput
 
     put .up.> Promise
     put .right.> Context
     put .right.> JSONRespondReturn
-    put .right.> BuchWriteService
-    put .down.> BuchUpdateInput
+    put .right.> FilmWriteService
+    put .down.> FilmUpdateInput
 
     delete .up.> Promise
     delete .right.> Context
     delete .right.> JSONRespondReturn
-    delete .right.> BuchWriteService
+    delete .right.> FilmWriteService
   }
 }
 

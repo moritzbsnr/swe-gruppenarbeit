@@ -23,41 +23,37 @@ hide circle
 ' evtl. Prbleme mit Kraehenfuessen vermeiden
 skinparam linetype ortho
 
-entity "Buch" {
+entity "Film" {
   * id: integer <<generated>>
   --
   * version: integer
-  * isbn: text
-  * rating: number
-  * art: text
-  * preis: number
-  * rabatt: number
-  * lieferbar: boolean
-    datum: date
-    homepage: text
-  * **titel_id**: integer <<FK>>
-    schlagwoerter: text
-  * erzeugt: timestamp
-  * aktualisiert: timestamp
-}
-
-entity "Titel" {
-  * id: integer <<generated>>
-  --
   * titel: text
-    untertitel: text
+  * rating: integer
+    erscheinungsdatum: date
+    dauer: integer
+    genres: jsonb
 }
 
-entity "Abbildung" {
+entity "Drehbuch" {
   * id: integer <<generated>>
   --
-  * beschriftung: text
-    contentType: text
-  * **buch_id**: integer <<FK>>
+  * autor: text
+    sprache: text
+    seitenanzahl: integer
+  * **film_id**: integer <<FK>>
 }
 
-Buch ||..|| Titel
-Buch ||..o{ Abbildung
+entity "Schauspieler" {
+  * id: integer <<generated>>
+  --
+    vorname: text
+  * nachname: text
+    rolle: text
+  * **film_id**: integer <<FK>>
+}
+
+Film ||..|| Drehbuch
+Film ||..o{ Schauspieler
 
 footer (c) Jürgen Zimmermann
 

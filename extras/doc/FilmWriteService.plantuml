@@ -23,12 +23,12 @@ package generated.prisma {
   class Prisma
   note left: + bedeutet innere Klasse
 
-  class BuchCreateInput
-  class BuchGetPayload<T>
-  class BuchUpdateInput
-  Prisma +-- BuchCreateInput
-  Prisma +-- BuchGetPayload
-  Prisma +-- BuchUpdateInput
+  class FilmCreateInput
+  class FilmGetPayload<T>
+  class FilmUpdateInput
+  Prisma +-- FilmCreateInput
+  Prisma +-- FilmGetPayload
+  Prisma +-- FilmUpdateInput
 }
 
 package mail {
@@ -41,38 +41,36 @@ package config {
 }
 Prisma .up[hidden].> prismaClient
 
-package buch {
+package film {
   package service #DDDDDD {
     exception NotFoundError
 
-    class BuchService
-    exception IsbnExistsError
+    class FilmService
     exception VersionInvalidError
     exception VersionOutdatedError
 
-    class BuchWriteService << control >> {
-      + async create(buch: Prisma.BuchCreateInput): Promise<number>
-      + async update(id: number, buch: Prisma.BuchUpdateInput, version: string): Promise<number>
+    class FilmWriteService << control >> {
+      + async create(film: Prisma.FilmCreateInput): Promise<number>
+      + async update(id: number, film: Prisma.FilmUpdateInput, version: string): Promise<number>
       + async delete(id: number): Promise<boolean>
     }
 
-    BuchWriteService .right.> prismaClient
-    BuchWriteService .right.> sendmail
-    BuchWriteService o--> "1" BuchService: readService
+    FilmWriteService .right.> prismaClient
+    FilmWriteService .right.> sendmail
+    FilmWriteService o--> "1" FilmService: readService
 
-    BuchWriteService .right.> Promise
+    FilmWriteService .right.> Promise
 
-    BuchWriteService .down.> BuchCreateInput
-    BuchWriteService .down.> BuchGetPayload
-    BuchWriteService .down.> BuchUpdateInput
+    FilmWriteService .down.> FilmCreateInput
+    FilmWriteService .down.> FilmGetPayload
+    FilmWriteService .down.> FilmUpdateInput
 
-    BuchWriteService .up.> NotFoundError
-    BuchWriteService .up.> IsbnExistsError
-    BuchWriteService .up.> VersionInvalidError
-    BuchWriteService .up.> VersionOutdatedError
+    FilmWriteService .up.> NotFoundError
+    FilmWriteService .up.> VersionInvalidError
+    FilmWriteService .up.> VersionOutdatedError
 
     NotFoundError .up[hidden].> Promise
-    BuchService .down[hidden].> Prisma
+    FilmService .down[hidden].> Prisma
   }
 }
 

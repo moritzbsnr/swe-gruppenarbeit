@@ -30,13 +30,13 @@ package generated.prisma {
   class Prisma
   note left: + bedeutet innere Klasse
 
-  class BuchGetPayload<T>
-  Prisma +-- BuchGetPayload
+  class FilmGetPayload<T>
+  Prisma +-- FilmGetPayload
 }
 
-package buch {
+package film {
   package service {
-    class BuchService << control >>
+    class FilmService << control >>
   }
 
   package router #DDDDDD {
@@ -44,20 +44,20 @@ package buch {
     object "get('/', async handler): JSONRespondReturn" as get <<function>>
 
     getById .down[hidden].> get
-    get .down[hidden].> BuchService
+    get .down[hidden].> FilmService
     get .down[hidden].> Prisma
 
     getById .up.> Promise
     getById .right.> Context
     getById .right.> JSONRespondReturn
-    getById .right.> BuchService
-    getById .down.> BuchGetPayload
+    getById .right.> FilmService
+    getById .down.> FilmGetPayload
 
     get .up.> Promise
     get .right.> Context
     get .right.> JSONRespondReturn
-    get .right.> BuchService
-    get .down.> BuchGetPayload
+    get .right.> FilmService
+    get .down.> FilmGetPayload
   }
 }
 
