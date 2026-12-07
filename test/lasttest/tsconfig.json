@@ -1,9 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": [
-    "script.ts",
-    "../../src/buch/router/buch-validation.mts"
-  ],
+  "include": ["script.ts", "../../src/film/validation/film-validation.mts"],
   "compilerOptions": {
     // https://www.typescriptlang.org/tsconfig/#isolatedModules
     "isolatedModules": true,

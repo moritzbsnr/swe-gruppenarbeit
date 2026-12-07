@@ -17,8 +17,8 @@
 import { type AxiosResponse, HttpStatusCode } from 'axios';
 import { CONTENT_TYPE, restURL } from '../constants.mts';
 import { describe, expect, test } from 'vitest';
-import { type FilmDTO } from '../../../src/buch/service/film-dto.mts';
-import { type Page } from '../../../src/buch/router/page.mts';
+import { type FilmDTO } from '../../../src/film/service/film-dto.mts';
+import { type Page } from '../../../src/film/router/page.mts';
 import { client } from './client.mts';
 
 type FilmType = Omit<FilmDTO, 'erscheinungsdatum'> & {

@@ -36,7 +36,7 @@ export const banner = async () => {
     const { host, nodeEnv, port, runtime } = config.server;
 
     console.log();
-    const text = await figlet.text('buch 2026.10.1');
+    const text = await figlet.text('film 2026.10.1');
     console.log(text);
 
     const isContainer = /[0-9a-f]{12}/u.exec(host) ?? false;

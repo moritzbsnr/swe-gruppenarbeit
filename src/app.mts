@@ -19,7 +19,7 @@ import {
     NotFoundError,
     VersionInvalidError,
     VersionOutdatedError,
-} from './buch/service/errors.mts';
+} from './film/service/errors.mts';
 import {
     badRequest,
     createProblemDetails,
@@ -28,24 +28,24 @@ import {
     unauthorized,
     unprocessableContent,
 } from './problem-details.mts';
-import { BadRequestError } from './buch/router/errors.mts';
+import { BadRequestError } from './film/router/errors.mts';
 import { type ZodError } from 'zod';
 import { router as authRouter } from './security/auth-router.mts';
-import { router as buchWriteRouter } from './buch/router/film-write-router.mts';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
-import { corsOptions } from './config/cors-options.mts'; // oxlint-disable-line import/max-dependencies
-import { defineMiddleware } from 'hono/factory';
+import { corsOptions } from './config/cors-options.mts';
+import { defineMiddleware } from 'hono/factory'; // oxlint-disable-line import/max-dependencies
 import { router as devRouter } from './config/dev/dev-router.mts';
+import { router as filmWriteRouter } from './film/router/film-write-router.mts';
 import { getConfig } from './config/config.mts';
 import { getLogger } from './logger/logger.mts';
-import { graphqlApp } from './buch/graphql/graphql-app.mts';
+import { graphqlApp } from './film/graphql/graphql-app.mts';
 import { router as healthRouter } from './admin/health-router.mts';
 import { paths } from './config/paths.mts';
 import { router as prometheusRouter } from './monitoring/prometheus-router.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
-import { router } from './buch/router/film-router.mts';
+import { router } from './film/router/film-router.mts';
 import { secureHeaders } from 'hono/secure-headers';
 import { showRoutes } from 'hono/dev';
 import { trackMetrics } from './monitoring/prometheus-metrics.mts';
@@ -88,7 +88,7 @@ if (logger.isLevelEnabled('debug')) {
 // R o u t e n
 // -----------------------------------------------------------------------------
 app.route(paths.rest, router);
-app.route(paths.rest, buchWriteRouter);
+app.route(paths.rest, filmWriteRouter);
 app.route(paths.health, healthRouter);
 app.route(paths.auth, authRouter);
 // Yoga baut eine Hono-App mit Basispfad "/graphql"

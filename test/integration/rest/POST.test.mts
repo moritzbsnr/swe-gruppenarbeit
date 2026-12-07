@@ -17,11 +17,11 @@
 import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
 import { BEARER, LOCATION } from '../constants.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { type FilmNeuType } from '../../../src/buch/validation/film-validation.mts';
+import { type FilmNeuType } from '../../../src/film/validation/film-validation.mts';
 import { type ProblemDetails } from '../../../src/problem-details.mts';
 import { client } from './client.mts';
 import { getToken } from './token.mts';
-import { idPattern } from '../../../src/buch/router/create-base-url.mts';
+import { idPattern } from '../../../src/film/router/create-base-url.mts';
 
 // -----------------------------------------------------------------------------
 // T e s t d a t e n

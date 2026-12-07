@@ -83,8 +83,8 @@ export default defineConfig({
             include: ['src/**/*.mts'],
             exclude: [
                 'src/*.mts',
-                'src/buch/router/*.mts',
-                'src/buch/graphql/*.mts',
+                'src/film/router/*.mts',
+                'src/film/graphql/*.mts',
                 'src/admin/*.mts',
                 'src/config/{prisma-client,keycloak,cors}.mts',
                 'src/config/dev/*.mts',
