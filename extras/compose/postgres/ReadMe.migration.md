@@ -59,7 +59,7 @@ Danach wird das neue Image verwendet, um den Tablespace mit den korrekten Zugrif
 docker run -v pg_tablespace:/tablespace --rm -it -u 0 --entrypoint '' postgres:19rc1-trixie /bin/bash
 
 ```shell
-    mkdir /tablespace/buch
+    mkdir /tablespace/film
     chown -R postgres:postgres /tablespace
     exit
 ```

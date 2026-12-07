@@ -286,11 +286,11 @@ gesetzt sein:
 
 Dadurch ist folgendes konfiguriert:
 
-- Benutzername: `buch`
+- Benutzername: `film`
 - Passwort: `p`
 - DB-Host: `localhost`
-- DB-Name: `buch`
-- Schema: `buch`
+- DB-Name: `film`
+- Schema: `film`
 - Größe des Verbindungs-Pool: max. `5` Verbindungen
 - SSL: durch die Zertifikatsdatei `server.crt` im Verzeichnis `src\config\postgresql`
 
@@ -299,7 +299,7 @@ Folgendes konfiguriert ist:
 
 - _PostgreSQL_ als Datenbank-System
 - URL für den DB-Zugriff mit der Umgebungsvariable `DATABASE_URL`
-- Schema der DB, das für die Tabellen verwendet werden soll (hier: `buch`)
+- Schema der DB, das für die Tabellen verwendet werden soll (hier: `film`)
 - Verzeichnis für die zu generierendden Dateien `schema.ts` und `relations.ts` (hier: `drizzle`)
 - DB-Schema in TypeScript für _Drizzle Studio_ (s.u.)
 
@@ -317,8 +317,8 @@ und zu ändern:
 
 - Falls Variablen vor ihrer Definition verwendet werden, muss man die Reihenfolge ändern.
 - Die Drizzle-Methode`.defaultNow()` kann man statt `.default(sql`now()`)` verwenden.
-- Die Variable für das Schema kann man `...Schema` nennen, z.B. `buchSchema`
-- Die Variablen für die Tabellen kann man `...Table` nennen, z.B. `buchTable`
+- Die Variable für das Schema kann man `...Schema` nennen, z.B. `filmSchema`
+- Die Variablen für die Tabellen kann man `...Table` nennen, z.B. `filmTable`
 
 So erkennt man später in den TypeScript-Dateien, dass es sich um das DB-Schema und um die DB-Tabellen
 handelt.
@@ -326,7 +326,7 @@ handelt.
 Die Änderungen der Schema- und Tabellen-Variablen zieht man anschließend in der Datei
 `relations.mts` nach. Außerdem empfiehlt es sich, in `relations.mts` den sogenannten _Namespace Import_
 `import * as schema from "./schema";` durch _Named Imports_ mit den Variablen der Tabellen-Namen zu
-ersetzen, z.B. `import { abbildungTable, buchTable, titelTable } from './schema.mts';`.
+ersetzen, z.B. `import { drehbuchTable, filmTable, schauspielerTable } from './schema.mts';`.
 
 ---
 
@@ -374,5 +374,5 @@ _pnpm_ lautet folgendermaßen:
 ```
 
 Nun kann man in einem Webbrowser `https://local.drizzle.studio` aufrufen, weshalb eine Internet-Verbindung
-erforderlich ist. An der Oberfläche von Drizzle Studio muss man noch das Schema `buch` auswählen,
+erforderlich ist. An der Oberfläche von Drizzle Studio muss man noch das Schema `film` auswählen,
 um die Tabellen anzuzeigen.

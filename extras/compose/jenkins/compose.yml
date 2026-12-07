@@ -37,8 +37,8 @@ services:
     volumes:
       - type: bind
         # /var/jenkins_home hat u.a. folgende Unterverzeichnisse:
-        #   jobs/buch
-        #   workspace/buch
+        #   jobs/film
+        #   workspace/film
         #   .local/share/pnpm/store
         #   .cache/node
         source: C:/Zimmermann/volumes/jenkins/jenkins_home

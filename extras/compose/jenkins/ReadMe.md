@@ -53,14 +53,14 @@ ist `admin` und das Passwort `Inf und WI.`.
 
 ## Job für Jenkins erstellen
 
-Einen _Job_ für Jenkins mit dem Namen _buch_, der täglich um 2 Uhr ausgeführt
+Einen _Job_ für Jenkins mit dem Namen _film_, der täglich um 2 Uhr ausgeführt
 wird und nach einem Push in GitHub 5 Minuten wartet, kann folgendermaßen erstellt
 werden:
 
 ```txt
     "Create a job" anklicken
     Geben Sie einen Element-Namen an
-        buch
+        film
         "Pipeline" auswählen
         OK anklicken
     Beschreibung
